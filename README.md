@@ -8,14 +8,14 @@ A fork of [MPC-BE](https://github.com/Aleksoid1978/MPC-BE) with enhanced Side-by
 
 ## What is MPC-3D?
 
-MPC-3D is a free and open-source audio and video player for Windows, based on MPC-BE. While MPC-BE already includes excellent 3D stereo support (Over/Under, Row Interleaved, etc.), this fork adds **Side-by-Side (SBS) 3D modes** - essential for playing 3D Blu-ray content on autostereoscopic displays like the Samsung Odyssey 3D.
+MPC-3D is a free and open-source audio and video player for Windows, based on MPC-BE. While MPC-BE already includes excellent 3D stereo support (Over/Under, Row Interleaved, etc.), this fork adds **Side-by-Side (SBS) 3D modes** - essential for playing 3D Blu-ray content on stereoscopic displays like the Samsung Odyssey 3D.
 
 ## Key Enhancements
 
 ### Side-by-Side 3D Support
 - **Side-by-Side (SBS)** - Standard left/right eye arrangement
 - **Side-by-Side Swapped** - Reversed left/right for different 3D formats
-- Accessible via `View → Stereo 3D Mode` menu
+- Accessible via `3D` top-level menu
 
 ### Optimized Fullscreen 3D Experience
 - **Auto-hide UI elements** - Toolbar and status bar automatically hide in SBS fullscreen mode for unobstructed 3D viewing
@@ -24,13 +24,13 @@ MPC-3D is a free and open-source audio and video player for Windows, based on MP
 
 ### Perfect for:
 - 3D Blu-ray playback
-- Autostereoscopic displays (Samsung Odyssey 3D, Looking Glass, etc.)
+- Atereoscopic displays (Samsung Odyssey 3D, Looking Glass, etc.)
 - VR headset video playback
 - Any Side-by-Side 3D video content
 
 ## System Requirements
 
-- Windows 7, 8, 8.1, 10, 11 (32-bit/64-bit)
+- Windows 7, 8, 8.1, 10, 11 (64-bit)
 - SSE2 capable CPU
 - For 3D playback: Compatible 3D display or VR headset
 
@@ -40,10 +40,10 @@ Download the latest release from the [Releases](https://github.com/johnbeere/MPC
 
 ## Usage
 
-1. Open your 3D video file (typically 3D Blu-ray rips in SBS format)
-2. Go to `View → Stereo 3D Mode`
+1. Open your 3D video file (typically 3D Blu-rays, ISOs, MKV)
+2. Select `3D` from the top level menu
 3. Select `Side by Side` or `Side by Side (Swapped)`
-4. Enter fullscreen mode (F11 or View → Fullscreen)
+4. The video should autoload and play
 5. Enjoy your 3D content!
 
 ## Building from Source
