@@ -2,14 +2,14 @@
  * (C) 2003-2006 Gabest
  * (C) 2006-2025 see Authors.txt
  *
- * This file is part of MPC-BE.
+ * This file is part of mpc-3d.
  *
- * MPC-BE is free software; you can redistribute it and/or modify
+ * mpc-3d is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
- * MPC-BE is distributed in the hope that it will be useful,
+ * mpc-3d is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -76,6 +76,15 @@ CSize CPlayerSeekBar::CalcFixedLayout(BOOL bStretch, BOOL bHorz)
 {
 	CSize ret = __super::CalcFixedLayout(bStretch, bHorz);
 	ret.cy = m_pMainFrame->ScaleSystemToMonitorY(ret.cy);
+
+	// Make seekbar 2x taller in SBS 3D fullscreen mode
+	const CAppSettings& s = AfxGetAppSettings();
+	const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+	                     (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode()));
+	if (bSBS3D) {
+		ret.cy *= 2;
+	}
+
 	return ret;
 }
 
@@ -121,14 +130,24 @@ REFERENCE_TIME CPlayerSeekBar::CalculatePosition(const CPoint point)
 {
 	REFERENCE_TIME pos = -1;
 	const CRect r = GetChannelRect();
+	CPoint adjustedPoint = point;
+	LONG effectiveWidth = r.right - r.left;
 
-	if (point.x < r.left) {
+	// For SBS 3D mode: the seekbar is 3840px wide but rendered at 1920px
+	// Divide mouse X by 2 to map from screen space (3840) to render space (1920)
+	const auto& s = AfxGetAppSettings();
+	if ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+	    (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode())) {
+		adjustedPoint.x = r.left + ((point.x - r.left) / 2);
+		effectiveWidth = effectiveWidth / 2;  // Use half-width for calculation
+	}
+
+	if (adjustedPoint.x < r.left) {
 		pos = 0;
-	} else if (point.x >= r.right) {
+	} else if (adjustedPoint.x >= r.left + effectiveWidth) {
 		pos = m_stop;
 	} else if (m_stop > 0) {
-		const LONG w = r.right - r.left;
-		pos = (m_stop * (point.x - r.left) + (w / 2)) / w;
+		pos = (m_stop * (adjustedPoint.x - r.left) + (effectiveWidth / 2)) / effectiveWidth;
 	}
 
 	return pos;
@@ -278,54 +297,102 @@ void CPlayerSeekBar::OnPaint()
 	const COLORREF repeatAB = COLORREF(RGB(242, 13, 13));
 	const CRect channelRect(GetChannelRect());
 
+	// Check if we're in SBS 3D fullscreen mode
+	const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+	                     (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode()));
+	const bool bSBS3DSwapped = (s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+	const int renderPasses = bSBS3D ? 2 : 1;
+
+	// For SBS 3D rendering, use half-width channel rect for position calculations
+	CRect renderChannelRect = channelRect;
+	if (bSBS3D) {
+		renderChannelRect.right = renderChannelRect.left + (renderChannelRect.Width() / 2);
+	}
+
 	if (s.bUseDarkTheme) {
-		auto funcMarkChannelTheme = [&](REFERENCE_TIME pos, CDC& memdc, CPen& pen, const CRect& rect, bool thick) {
-			if (pos <= 0 || pos >= m_stop) {
-				return;
-			}
-
-			memdc.SelectObject(&pen);
-			const int x = channelRect.left + (long)(pos * channelRect.Width() / m_stop);
-
-			// instead of drawing hands can be a marker icon
-			// HICON appIcon = (HICON)::LoadImageW(AfxGetResourceHandle(), MAKEINTRESOURCEW(IDR_MARKERS), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR);
-			// ::DrawIconEx(memdc, x, rc2.top + 10, appIcon, 0, 0, 0, nullptr, DI_NORMAL);
-			// ::DestroyIcon(appIcon);
-
-			memdc.MoveTo(x, rect.top + (thick ? m_scaleY14 / 2 : m_scaleY14));
-			memdc.LineTo(x, rect.bottom - m_scaleY2);
-			if (thick) {
-				memdc.MoveTo(x + m_scaleX1, rect.top + m_scaleY14 / 2);
-				memdc.LineTo(x + m_scaleX1, rect.bottom - m_scaleY2);
-			}
-
-			memdc.MoveTo(x - (thick ? m_scaleX1 * 2 : m_scaleX1), rect.bottom - m_scaleY2);
-			memdc.LineTo(x + (thick ? m_scaleX1 * 2 : m_scaleX1), rect.bottom - m_scaleY2);
-		};
-
-		CDC memdc;
-		CBitmap bmPaint;
 		CRect r;
 		GetClientRect(&r);
-		memdc.CreateCompatibleDC(&dc);
-		bmPaint.CreateCompatibleBitmap(&dc, r.Width(), r.Height());
-		CBitmap *bmOld = memdc.SelectObject(&bmPaint);
+		const LONG halfWidth = r.Width() / 2;
 
-		GRADIENT_RECT gr = {0, 1};
+		// Loop for each eye in SBS 3D mode (1 pass for normal, 2 for SBS 3D)
+		for (int pass = 0; pass < renderPasses; pass++) {
+			// Save DC state for potential restoration
+			int savedDC = dc.SaveDC();
 
-		if (m_pMainFrame->m_BackGroundGradient.Size()) {
-			m_pMainFrame->m_BackGroundGradient.Paint(&memdc, r, 0, s.nThemeBrightness, m_crBackground.R, m_crBackground.G, m_crBackground.B);
-		} else {
-			tvBackground[0].x = r.left; tvBackground[0].y = r.top;
-			tvBackground[1].x = r.right; tvBackground[1].y = r.bottom;
-			memdc.GradientFill(tvBackground, 2, &gr, 1, GRADIENT_FILL_RECT_V);
-		}
+			// Determine which eye for this pass (swap if in swapped mode)
+			const bool isLeftEye = bSBS3D ? (bSBS3DSwapped ? (pass == 1) : (pass == 0)) : true;
 
-		memdc.SetBkMode(TRANSPARENT);
+			// For SBS 3D, set up clipping for each eye
+			CRect renderRect = r;
+			if (bSBS3D) {
+				if (isLeftEye) {
+					// Left eye: clip to left half
+					renderRect.right = r.left + halfWidth;
+				} else {
+					// Right eye: clip to right half
+					renderRect.left = r.left + halfWidth;
+				}
+				// Set clipping region
+				CRgn clipRgn;
+				clipRgn.CreateRectRgnIndirect(&renderRect);
+				dc.SelectClipRgn(&clipRgn);
+			}
 
-		CRect rc(channelRect);
-		const int nposx = GetThumbRect().right - 2;
-		const int nposy = r.top;
+			auto funcMarkChannelTheme = [&](REFERENCE_TIME pos, CDC& memdc, CPen& pen, const CRect& rect, bool thick) {
+				if (pos <= 0 || pos >= m_stop) {
+					return;
+				}
+
+				memdc.SelectObject(&pen);
+				const int x = renderChannelRect.left + (long)(pos * renderChannelRect.Width() / m_stop);
+
+				// instead of drawing hands can be a marker icon
+				// HICON appIcon = (HICON)::LoadImageW(AfxGetResourceHandle(), MAKEINTRESOURCEW(IDR_MARKERS), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR);
+				// ::DrawIconEx(memdc, x, rc2.top + 10, appIcon, 0, 0, 0, nullptr, DI_NORMAL);
+				// ::DestroyIcon(appIcon);
+
+				memdc.MoveTo(x, rect.top + (thick ? m_scaleY14 / 2 : m_scaleY14));
+				memdc.LineTo(x, rect.bottom - m_scaleY2);
+				if (thick) {
+					memdc.MoveTo(x + m_scaleX1, rect.top + m_scaleY14 / 2);
+					memdc.LineTo(x + m_scaleX1, rect.bottom - m_scaleY2);
+				}
+
+				memdc.MoveTo(x - (thick ? m_scaleX1 * 2 : m_scaleX1), rect.bottom - m_scaleY2);
+				memdc.LineTo(x + (thick ? m_scaleX1 * 2 : m_scaleX1), rect.bottom - m_scaleY2);
+			};
+
+			CDC memdc;
+			CBitmap bmPaint;
+			memdc.CreateCompatibleDC(&dc);
+
+			// For SBS 3D, create a half-width bitmap; otherwise full width
+			const int bitmapWidth = bSBS3D ? halfWidth : r.Width();
+			bmPaint.CreateCompatibleBitmap(&dc, bitmapWidth, r.Height());
+			CBitmap *bmOld = memdc.SelectObject(&bmPaint);
+
+			GRADIENT_RECT gr = {0, 1};
+
+			// Adjust rendering rect for SBS 3D
+			CRect memRect = renderRect;
+			if (bSBS3D) {
+				memRect.right = memRect.left + bitmapWidth;
+			}
+
+			if (m_pMainFrame->m_BackGroundGradient.Size()) {
+				m_pMainFrame->m_BackGroundGradient.Paint(&memdc, memRect, 0, s.nThemeBrightness, m_crBackground.R, m_crBackground.G, m_crBackground.B);
+			} else {
+				tvBackground[0].x = memRect.left; tvBackground[0].y = memRect.top;
+				tvBackground[1].x = memRect.right; tvBackground[1].y = memRect.bottom;
+				memdc.GradientFill(tvBackground, 2, &gr, 1, GRADIENT_FILL_RECT_V);
+			}
+
+			memdc.SetBkMode(TRANSPARENT);
+
+			CRect rc(renderChannelRect);
+			// Calculate thumb position for rendering based on renderChannelRect
+			const int nposx = renderChannelRect.left + (int)((m_stop > 0) ? (REFERENCE_TIME)renderChannelRect.Width() * m_pos / m_stop : 0);
+			const int nposy = memRect.top;
 
 		memdc.SelectObject(&m_penPlayed1);
 		memdc.MoveTo(rc.left, rc.top);
@@ -358,7 +425,7 @@ void CPlayerSeekBar::OnPaint()
 
 				m_pMainFrame->m_BackGroundGradient.Paint(&memdc, r, 0, s.nThemeBrightness, m_crBackground.R, m_crBackground.G, m_crBackground.B);
 
-				rc = channelRect;
+				rc = renderChannelRect;
 			} else {
 				tvBackgroundEnabledLeft[0].x = rc.left; tvBackgroundEnabledLeft[0].y = rc.top;
 				tvBackgroundEnabledLeft[1].x = nposx; tvBackgroundEnabledLeft[1].y = rc.bottom - 3;
@@ -449,18 +516,57 @@ void CPlayerSeekBar::OnPaint()
 			}
 		}
 
-		dc.BitBlt(r.left, r.top, r.Width(), r.Height(), &memdc, 0, 0, SRCCOPY);
-		DeleteObject(memdc.SelectObject(bmOld));
-		memdc.DeleteDC();
-		bmPaint.DeleteObject();
+			// BitBlt from memory DC to paint DC
+			// For SBS 3D, we blit the half-width bitmap to the appropriate position
+			const int blitWidth = bSBS3D ? halfWidth : r.Width();
+			const int blitX = bSBS3D ? (isLeftEye ? r.left : r.left + halfWidth) : r.left;
+			dc.BitBlt(blitX, r.top, blitWidth, r.Height(), &memdc, 0, 0, SRCCOPY);
+
+			DeleteObject(memdc.SelectObject(bmOld));
+			memdc.DeleteDC();
+			bmPaint.DeleteObject();
+
+			// Restore DC state
+			dc.RestoreDC(savedDC);
+		} // end of render pass loop
 	} else {
+		// Classic (non-dark) theme mode
+		CRect r;
+		GetClientRect(&r);
+		const LONG halfWidth = r.Width() / 2;
+
+		// Loop for each eye in SBS 3D mode (1 pass for normal, 2 for SBS 3D)
+		for (int pass = 0; pass < renderPasses; pass++) {
+			// Save DC state for potential restoration
+			int savedDC = dc.SaveDC();
+
+			// For SBS 3D, set up clipping and offset for each eye
+			if (bSBS3D) {
+				// Determine which eye for this pass (swap if in swapped mode)
+				const bool isLeftEye = bSBS3DSwapped ? (pass == 1) : (pass == 0);
+
+				CRect renderRect;
+				if (isLeftEye) {
+					// Left eye: clip to left half
+					renderRect.SetRect(r.left, r.top, r.left + halfWidth, r.bottom);
+				} else {
+					// Right eye: clip to right half and translate
+					renderRect.SetRect(r.left + halfWidth, r.top, r.right, r.bottom);
+					dc.SetViewportOrg(halfWidth, 0);
+				}
+				// Set clipping region
+				CRgn clipRgn;
+				clipRgn.CreateRectRgnIndirect(&renderRect);
+				dc.SelectClipRgn(&clipRgn);
+			}
+
 		auto funcMarkChannel = [&](REFERENCE_TIME pos, long verticalPadding, COLORREF markColor) {
-			long markPos = channelRect.left + (long)((m_stop > 0) ? channelRect.Width() * pos / m_stop : 0);
-			CRect r(markPos, channelRect.top + verticalPadding, markPos + 1, channelRect.bottom - verticalPadding);
-			if (r.right < channelRect.right) {
+			long markPos = renderChannelRect.left + (long)((m_stop > 0) ? renderChannelRect.Width() * pos / m_stop : 0);
+			CRect r(markPos, renderChannelRect.top + verticalPadding, markPos + 1, renderChannelRect.bottom - verticalPadding);
+			if (r.right < renderChannelRect.right) {
 				r.right++;
 			}
-			ASSERT(r.right <= channelRect.right);
+			ASSERT(r.right <= renderChannelRect.right);
 			dc.FillSolidRect(&r, markColor);
 			dc.ExcludeClipRect(&r);
 		};
@@ -575,8 +681,8 @@ void CPlayerSeekBar::OnPaint()
 
 		// channel
 		{
-			dc.FillSolidRect(&channelRect, bEnabled ? white : bkg);
-			CRect r(channelRect);
+			dc.FillSolidRect(&renderChannelRect, bEnabled ? white : bkg);
+			CRect r(renderChannelRect);
 			r.InflateRect(1, 1);
 			dc.Draw3dRect(&r, shadow, light);
 			dc.ExcludeClipRect(&r);
@@ -589,6 +695,10 @@ void CPlayerSeekBar::OnPaint()
 			CBrush b(bkg);
 			dc.FillRect(&r, &b);
 		}
+
+			// Restore DC state
+			dc.RestoreDC(savedDC);
+		} // end of render pass loop for classic mode
 	}
 }
 

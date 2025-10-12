@@ -218,11 +218,11 @@ CAPTION "Informazioni"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
     ICON            IDR_MAINFRAME,IDC_MAINFRAME_ICON,5,5,21,20
-    LTEXT           "MPC-BE",IDC_STATIC1,30,5,195,8,SS_NOPREFIX
+    LTEXT           "mpc-3d",IDC_STATIC1,30,5,195,8,SS_NOPREFIX
     CONTROL         "Copyright © 2002-2025 vedi Authors.txt",IDC_AUTHORS_LINK,
                     "SysLink",WS_TABSTOP,30,17,195,8
     LTEXT           "Versione:",IDC_VERSION,30,34,90,8
-    LTEXT           "Compilatore MPC-BE:",IDC_STATIC,30,66,90,8
+    LTEXT           "Compilatore mpc-3d:",IDC_STATIC,30,66,90,8
     LTEXT           "Compilatore FFmpeg:",IDC_STATIC,30,83,90,8
     LTEXT           "Libavcodec / Libavutil:",IDC_STATIC,30,99,90,8
     EDITTEXT        IDC_VERSION_NUMBER,120,32,110,13,ES_AUTOHSCROLL | ES_READONLY
@@ -230,9 +230,9 @@ BEGIN
     EDITTEXT        IDC_MPC_COMPILER,120,64,110,13,ES_AUTOHSCROLL | ES_READONLY
     EDITTEXT        IDC_FFMPEG_COMPILER,120,81,110,13,ES_AUTOHSCROLL | ES_READONLY
     EDITTEXT        IDC_LIBAVCODEC_VERSION,120,97,110,13,ES_AUTOHSCROLL | ES_READONLY
-    CONTROL         "<a>https://sourceforge.net/projects/mpcbe/</a>",IDC_SOURCEFORGE_LINK,
+    CONTROL         "<a>https://sourceforge.net/projects/MPC3D/</a>",IDC_SOURCEFORGE_LINK,
                     "SysLink",WS_TABSTOP,30,114,200,8
-    CONTROL         "<a>https://github.com/Aleksoid1978/MPC-BE</a>",IDC_GITHUB_LINK,
+    CONTROL         "<a>https://github.com/Aleksoid1978/mpc-3d</a>",IDC_GITHUB_LINK,
                     "SysLink",WS_TABSTOP,30,126,200,8
     LTEXT           "Questo software è freeware ed è rilasciato secondo la GNU (General Public License).",IDC_STATIC,30,138,200,18
     LTEXT           "Traduzione italiana di Massimo Pissarello",IDC_STATIC,30,161,200,18
@@ -409,7 +409,7 @@ BEGIN
     PUSHBUTTON      "&Modifica",IDC_BUTTON5,42,198,63,14,NOT WS_VISIBLE
     PUSHBUTTON      "&Tutto",IDC_BUTTON1,108,198,40,14
     PUSHBUTTON      "&Nessuno",IDC_BUTTON6,150,198,40,14
-    CONTROL         "Icone di MPC-BE",IDC_CHECK8,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,200,201,70,9
+    CONTROL         "Icone di mpc-3d",IDC_CHECK8,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,200,201,70,9
     GROUPBOX        "Autoplay",IDC_STATIC1,5,217,108,37
     CONTROL         "Video",IDC_CHECK1,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,229,47,9
     CONTROL         "Musica",IDC_CHECK2,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,241,47,9
@@ -670,7 +670,7 @@ EXSTYLE WS_EX_TOOLWINDOW
 CAPTION "Attenzione"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    LTEXT           "MPC-BE non è in grado di renderizzare alcune componenti del file; probabilmente non sono installati nel sistema i codec o i filtri necessari.",IDC_STATIC1,5,5,286,18
+    LTEXT           "mpc-3d non è in grado di renderizzare alcune componenti del file; probabilmente non sono installati nel sistema i codec o i filtri necessari.",IDC_STATIC1,5,5,286,18
     LTEXT           "I seguenti pin non hanno un filtro collegabile:",IDC_STATIC2,5,27,286,8
     COMBOBOX        IDC_COMBO1,5,39,286,87,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     EDITTEXT        IDC_EDIT1,5,56,286,140,ES_MULTILINE | ES_AUTOHSCROLL | ES_READONLY | WS_VSCROLL | WS_HSCROLL
@@ -2130,7 +2130,7 @@ BEGIN
     POPUP ""
     BEGIN
         MENUITEM "------------- Adesso -------------",    ID_AFTERPLAYBACK_ONCE
-        MENUITEM "Chiudi MPC-BE",                        ID_AFTERPLAYBACK_CLOSE
+        MENUITEM "Chiudi mpc-3d",                        ID_AFTERPLAYBACK_CLOSE
         MENUITEM "Sospendi",                    ID_AFTERPLAYBACK_STANDBY
         MENUITEM "Iberna",                   ID_AFTERPLAYBACK_HIBERNATE
         MENUITEM "Spegni",                    ID_AFTERPLAYBACK_SHUTDOWN
@@ -2324,7 +2324,7 @@ END
 
 STRINGTABLE
 BEGIN
-    IDR_MAINFRAME           "MPC-BE"
+    IDR_MAINFRAME           "mpc-3d"
 END
 
 STRINGTABLE
@@ -2518,7 +2518,7 @@ END
 
 STRINGTABLE
 BEGIN
-    AFX_IDS_APP_TITLE       "MPC-BE"
+    AFX_IDS_APP_TITLE       "mpc-3d"
 END
 
 STRINGTABLE
@@ -2621,7 +2621,7 @@ BEGIN
     IDS_CM_INTENT_RELATIVECM "Colorimetrico relativo"
     IDS_CM_INTENT_SATURATION "Saturazione"
     IDS_CM_INTENT_ABSOLUTECM "Colorimetrico assoluto"
-    IDS_WEBUI_DISABLED_PREVIEW_MSG  "L'anteprima è attualmente disabilitata. Puoi abilitarla nelle opzioni di MPC-BE."
+    IDS_WEBUI_DISABLED_PREVIEW_MSG  "L'anteprima è attualmente disabilitata. Puoi abilitarla nelle opzioni di mpc-3d."
 END
 
 STRINGTABLE
@@ -2667,7 +2667,7 @@ BEGIN
     IDC_CHECK_RELATIVETO    "Lo stato predefinito viene ereditato in altri stili in cui non è ancora definito"
     IDC_CHECK_ALLOW_DROPPING_SUBPIC  "La disattivazione di questa opzione eviterà il lampeggiamento dei sottotitoli, ma il renderer video potrebbe saltare alcuni fotogrammi video."
     IDC_CHECK_SPCANIMWITHBUFFER  "Consente l'animazione dei sottotitoli quando si utilizza un buffer delle immagini secondarie maggiore di 0. La disattivazione di questa opzione ridurrà l'utilizzo della CPU. Disattiva anche se riscontri sottotitoli lampeggianti."
-    IDC_BUTTON_EXT_SET      "Dopo aver fatto clic su questo pulsante, lo stato selezionato del gruppo di formati rifletterà l'effettiva associazione di file per MPC-BE. Un'estensione appena aggiunta di solito la renderà grigia, quindi non dimenticare di ricontrollarla prima di chiudere questa finestra di dialogo!"
+    IDC_BUTTON_EXT_SET      "Dopo aver fatto clic su questo pulsante, lo stato selezionato del gruppo di formati rifletterà l'effettiva associazione di file per mpc-3d. Un'estensione appena aggiunta di solito la renderà grigia, quindi non dimenticare di ricontrollarla prima di chiudere questa finestra di dialogo!"
 END
 
 STRINGTABLE
@@ -2860,8 +2860,8 @@ BEGIN
     IDS_MENU_VIDEO_STREAM   "S&tream video"
     IDS_MENU_VIDEO_ANGLE    "Ango&lo video"
     IDS_RESET_SETTINGS      "Reimposta impostazioni"
-    IDS_RESET_SETTINGS_WARNING  "Sei sicuro di voler ripristinare MPC-BE alle sue impostazioni predefinite?\nTi avverto che TUTTE le tue impostazioni attuali andranno perse!"
-    IDS_RESET_SETTINGS_MUTEX  "Chiudi tutte le istanze di MPC-BE in modo che le impostazioni predefinite possano essere ripristinate."
+    IDS_RESET_SETTINGS_WARNING  "Sei sicuro di voler ripristinare mpc-3d alle sue impostazioni predefinite?\nTi avverto che TUTTE le tue impostazioni attuali andranno perse!"
+    IDS_RESET_SETTINGS_MUTEX  "Chiudi tutte le istanze di mpc-3d in modo che le impostazioni predefinite possano essere ripristinate."
     IDS_EXPORT_SETTINGS     "Esporta impostazioni"
     IDS_EXPORT_SETTINGS_WARNING  "Alcune modifiche non sono state ancora salvate.\nVuoi salvarle prima dell'esportazione?"
     IDS_EXPORT_SETTINGS_SUCCESS  "Le impostazioni sono state esportate correttamente."
@@ -3068,9 +3068,9 @@ STRINGTABLE
 BEGIN
     IDS_ZOOM_AUTOFIT        "Adattamento automatico"
     IDS_ZOOM_AUTOFITLARGE   "Adattamento automatico (solo più grande)"
-    IDS_ADD_TO_PLAYLIST     "Aggiungi alla playlist MPC-BE"
-    IDS_OPEN_WITH_MPC       "Riproduci con MPC-BE"
-    IDS_CANNOT_CHANGE_FORMAT  "MPC-BE non dispone di privilegi sufficienti per modificare le associazioni dei formati dei file. Fare clic sul pulsante ""Modifica"" per ottenere i diritti di amministratore"
+    IDS_ADD_TO_PLAYLIST     "Aggiungi alla playlist mpc-3d"
+    IDS_OPEN_WITH_MPC       "Riproduci con mpc-3d"
+    IDS_CANNOT_CHANGE_FORMAT  "mpc-3d non dispone di privilegi sufficienti per modificare le associazioni dei formati dei file. Fare clic sul pulsante ""Modifica"" per ottenere i diritti di amministratore"
     IDS_APP_DESCRIPTION     "Uno dei lettori multimediali più potenti e configurabili per il sistema operativo Windows. Creato originariamente da uno sviluppatore ungherese noto come Gabest, questa versione ha funzionalità aggiuntive come l'esclusiva modalità a schermo intero e un migliore supporto per Windows Vista/7."
     IDS_MAINFRM_12          "canale"
     IDS_MAINFRM_13          "canali"
@@ -3100,7 +3100,7 @@ STRINGTABLE
 BEGIN
     IDS_ADDTOPLS_FROMDIR_SIMILAR "file simili dalla cartella"
     IDS_ADDTOPLS_FROMDIR_ALL "tutti i file dalla cartella"
-    IDS_EXCLUSIVE_FS_WARNING  "Questa opzione è progettata per evitare strappi. Tuttavia, impedirà anche a MPC-BE di visualizzare il menu contestuale e qualsiasi finestra di dialogo durante la riproduzione.\n\nPer uscire dallo schermo intero esclusivo, utilizzare i tasti: Alt+Invio, Ctrl+Invio o Ctrl+C.\n\ nVuoi davvero attivare questa opzione?"
+    IDS_EXCLUSIVE_FS_WARNING  "Questa opzione è progettata per evitare strappi. Tuttavia, impedirà anche a mpc-3d di visualizzare il menu contestuale e qualsiasi finestra di dialogo durante la riproduzione.\n\nPer uscire dallo schermo intero esclusivo, utilizzare i tasti: Alt+Invio, Ctrl+Invio o Ctrl+C.\n\ nVuoi davvero attivare questa opzione?"
     IDS_MAINFRM_139         "Ritardo sottotitolo: %ld ms"
     IDS_AG_TITLE2           "Titolo: %02d/%02d"
     IDS_THUMB_ROWNUMBER     "Righe:"
@@ -3171,7 +3171,7 @@ BEGIN
     IDS_GAIN_OSD            "Guadagno: %+.1f dB"
     IDS_BALANCE_OSD         "Bilanciamento: %s"
     IDS_FULLSCREENMONITOR_CURRENT "Attuale"
-    IDS_MPC_CRASH           "MPC-BE è terminato in modo imprevisto. Per aiutarci a risolvere questo problema, invia questo file '%s' al nostro bug tracker.\n\nVuoi aprire la cartella contenente il file minidump e visitare il bug tracker ora?"
+    IDS_MPC_CRASH           "mpc-3d è terminato in modo imprevisto. Per aiutarci a risolvere questo problema, invia questo file '%s' al nostro bug tracker.\n\nVuoi aprire la cartella contenente il file minidump e visitare il bug tracker ora?"
     IDS_MPC_MINIDUMP_FAIL   "Impossibile creare il file di dump in '%s' (errore %d)"
     IDS_MAINFRM_DIR_TITLE   "Seleziona cartella"
     IDS_MAINFRM_DIR_CHECK   "Includi sottocartelle"
@@ -3229,7 +3229,7 @@ BEGIN
     IDS_AG_REMOVING         "Rimozione: "
     IDS_MAINFRM_134         "ATTENZIONE: CMainFrame::CloseMedia() chiamato due o più volte\n"
     IDS_MAINFRM_135         "ERRORE CRITICO: !!! Deve terminare il thread di apertura !!!"
-    IDS_MAINFRM_136         "Schermo intero esclusivo MPC-BE"
+    IDS_MAINFRM_136         "Schermo intero esclusivo mpc-3d"
     IDS_MAINFRM_137         "Formato sconosciuto"
     IDS_MAINFRM_138         "Scorrimento sottotitolo: %ld ms"
     IDS_VOLUME_GAIN_INC     "Aumento del guadagno di volume"
@@ -3258,7 +3258,7 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_CMD_USAGE           "Utilizzo: mpc-be.exe ""nome_percorso"" [opzioni]"
+    IDS_CMD_USAGE           "Utilizzo: mpc-3d.exe ""nome_percorso"" [opzioni]"
     IDS_CMD_PATHNAME        """nome_percorso""\tIl file o la directory principale da caricare (caratteri jolly consentiti)"
     IDS_CMD_HELP            "/help /h /?\tMostra la guida sulle opzioni della riga di comando"
     IDS_CMD_DUB             "/dub ""nome dub""\tCarica un file audio aggiuntivo"
@@ -3724,7 +3724,7 @@ BEGIN
     IDS_AFTERPLAYBACK_CLOSE_FILE "Dopo la riproduzione: Chiude sempre il file"
     IDS_UPDATE_ERROR_DATA   "Il server di aggiornamento fornisce dati errati.\n\nRiprova più tardi."
     IDS_USING_NEWER_VERSION "Stai già utilizzando l'ultima versione %s"
-    IDS_NEW_UPDATE_AVAILABLE  "È disponibile la nuova versione %s.\n\nVuoi visitare il sito Web di MPC-BE per scaricarla?"
+    IDS_NEW_UPDATE_AVAILABLE  "È disponibile la nuova versione %s.\n\nVuoi visitare il sito Web di mpc-3d per scaricarla?"
     IDS_UPDATE_ERROR_CONNECT  "Server di aggiornamento non trovato.\n\nVerifica la tua connessione Internet o riprova più tardi."
     IDS_UPDATE_CLOSE        "&Chiudi"
     IDS_OSD_ZOOM            "Zoom: %.0lf%%"
@@ -3930,14 +3930,14 @@ BEGIN
     BEGIN
         BLOCK "001004b0"
         BEGIN
-            VALUE "Comments", "Italian language resource for MPC-BE"
+            VALUE "Comments", "Italian language resource for mpc-3d"
             VALUE "CompanyName", MPC_COMP_NAME_STR
-            VALUE "FileDescription", "Italian language resource for MPC-BE"
+            VALUE "FileDescription", "Italian language resource for mpc-3d"
             VALUE "FileVersion", MPC_VERSION_FULL_STR
-            VALUE "InternalName", "mpc-be"
+            VALUE "InternalName", "mpc-3d"
             VALUE "LegalCopyright", MPC_COPYRIGHT_STR
             VALUE "OriginalFilename", "mpcresources.it.dll"
-            VALUE "ProductName", "MPC-BE"
+            VALUE "ProductName", "mpc-3d"
             VALUE "ProductVersion", MPC_VERSION_STR
         END
     END

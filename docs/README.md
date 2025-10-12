@@ -1,7 +1,7 @@
-# Media Player Classic - Black Edition (MPC-BE)
+# Media Player Classic - Black Edition (mpc-3d)
 ---
 
-MPC-BE – универсальный проигрыватель аудио и видеофайлов для операционной системы Windows.
+mpc-3d – универсальный проигрыватель аудио и видеофайлов для операционной системы Windows.
 Этот проект имеет свою независимую разработку на базе оригинального кода «Media Player Classic» (Gabest) и «Media Player Classic - Home Cinema» (Casimir666).
 
 ## Системные требования:
@@ -10,32 +10,32 @@ MPC-BE – универсальный проигрыватель аудио и �
 
 ---
 
-MPC-BE is a free and open source audio and video player for Windows.
-MPC-BE is based on the original Guliverkli project and "Media Player Classic Home Cinema" project, contains additional features and bug fixes.
+mpc-3d is a free and open source audio and video player for Windows.
+mpc-3d is based on the original Guliverkli project and "Media Player Classic Home Cinema" project, contains additional features and bug fixes.
 
 ## System requirements:
 * An SSE2 capable CPU
 * Windows 7, 8, 8.1, 10, 11 32-bit/64-bit
 
 ## Downloads
-- [Releases      ](https://github.com/Aleksoid1978/MPC-BE/releases)
-- [Nightly Builds](https://github.com/Aleksoid1978/MPC-BE/wiki/Nightly-builds)
+- [Releases      ](https://github.com/Aleksoid1978/mpc-3d/releases)
+- [Nightly Builds](https://github.com/Aleksoid1978/mpc-3d/wiki/Nightly-builds)
 
 ## Links
-- [Project Page  ](https://sourceforge.net/projects/mpcbe/)
-- [Wiki          ](https://github.com/Aleksoid1978/MPC-BE/wiki)
-- [Get code      ](https://github.com/Aleksoid1978/MPC-BE.git)
+- [Project Page  ](https://sourceforge.net/projects/MPC3D/)
+- [Wiki          ](https://github.com/Aleksoid1978/mpc-3d/wiki)
+- [Get code      ](https://github.com/Aleksoid1978/mpc-3d.git)
 
 ---
  
 For the people involved in the development, see Authors.txt.
-MPC-BE's code is licensed under GPL v3 (see LICENSE).
+mpc-3d's code is licensed under GPL v3 (see LICENSE).
 
 Translations are done by various translators (see Authors.txt).
 
 ---
 
-MPC-BE makes use of the following 3rd party code:
+mpc-3d makes use of the following 3rd party code:
 
 | Project           | License             | Website                                               |
 |-------------------|---------------------|-------------------------------------------------------|

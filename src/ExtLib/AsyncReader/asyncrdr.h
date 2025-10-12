@@ -200,17 +200,17 @@ public:
         LPUNKNOWN pUnk,
         CAsyncStream *pStream,
         HRESULT *phr,
-        const CLSID& clsid); // MPC-BE patch
+        const CLSID& clsid); // mpc-3d patch
 
     ~CAsyncReader();
 
-// MPC-BE patch start
+// mpc-3d patch start
     DECLARE_IUNKNOWN;
     STDMETHODIMP NonDelegatingQueryInterface(REFIID riid, void** ppv);
 
     // IAMFilterMiscFlags
     STDMETHODIMP_(ULONG) GetMiscFlags();
-// MPC-BE patch end
+// mpc-3d patch end
 
     // --- CBaseFilter methods ---
     int GetPinCount();

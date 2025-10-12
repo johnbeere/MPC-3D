@@ -218,11 +218,11 @@ CAPTION "О программе"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
     ICON            IDR_MAINFRAME,IDC_MAINFRAME_ICON,5,5,21,20
-    LTEXT           "MPC-BE",IDC_STATIC1,30,5,195,8,SS_NOPREFIX
+    LTEXT           "mpc-3d",IDC_STATIC1,30,5,195,8,SS_NOPREFIX
     CONTROL         "Copyright © 2002-2025, смотрите файл Authors.txt",IDC_AUTHORS_LINK,
                     "SysLink",WS_TABSTOP,30,17,195,8
     LTEXT           "Версия :",IDC_VERSION,30,34,90,8
-    LTEXT           "Компилятор MPC-BE :",IDC_STATIC,30,66,90,8
+    LTEXT           "Компилятор mpc-3d :",IDC_STATIC,30,66,90,8
     LTEXT           "Компилятор FFmpeg :",IDC_STATIC,30,83,90,8
     LTEXT           "Libavcodec / Libavutil :",IDC_STATIC,30,99,90,8
     EDITTEXT        IDC_VERSION_NUMBER,120,32,110,13,ES_AUTOHSCROLL | ES_READONLY
@@ -230,12 +230,12 @@ BEGIN
     EDITTEXT        IDC_MPC_COMPILER,120,64,110,13,ES_AUTOHSCROLL | ES_READONLY
     EDITTEXT        IDC_FFMPEG_COMPILER,120,81,110,13,ES_AUTOHSCROLL | ES_READONLY
     EDITTEXT        IDC_LIBAVCODEC_VERSION,120,97,110,13,ES_AUTOHSCROLL | ES_READONLY
-    CONTROL         "<a>https://sourceforge.net/projects/mpcbe/</a>",IDC_SOURCEFORGE_LINK,
+    CONTROL         "<a>https://sourceforge.net/projects/MPC3D/</a>",IDC_SOURCEFORGE_LINK,
                     "SysLink",WS_TABSTOP,30,114,200,8
-    CONTROL         "<a>https://github.com/Aleksoid1978/MPC-BE</a>",IDC_GITHUB_LINK,
+    CONTROL         "<a>https://github.com/Aleksoid1978/mpc-3d</a>",IDC_GITHUB_LINK,
                     "SysLink",WS_TABSTOP,30,126,200,8
     LTEXT           "Эта программа бесплатна и распространяется под лицензией GNU General Public License.",IDC_STATIC,30,138,200,18
-    LTEXT           "Локализация выполнена командой MPC-BE",IDC_STATIC,30,161,200,18
+    LTEXT           "Локализация выполнена командой mpc-3d",IDC_STATIC,30,161,200,18
     DEFPUSHBUTTON   "OK",IDOK,185,183,50,14,WS_GROUP
 END
 
@@ -670,7 +670,7 @@ EXSTYLE WS_EX_TOOLWINDOW
 CAPTION "Внимание"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    LTEXT           "MPC-BE не может воспроизвести некоторые потоки, возможно, у вас не установлен нужный кодек или фильтр.",IDC_STATIC1,5,5,286,18
+    LTEXT           "mpc-3d не может воспроизвести некоторые потоки, возможно, у вас не установлен нужный кодек или фильтр.",IDC_STATIC1,5,5,286,18
     LTEXT           "Для данных потоков не найден подходящий фильтр:",IDC_STATIC2,5,27,286,8
     COMBOBOX        IDC_COMBO1,5,39,286,87,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     EDITTEXT        IDC_EDIT1,5,56,286,140,ES_MULTILINE | ES_AUTOHSCROLL | ES_READONLY | WS_VSCROLL | WS_HSCROLL
@@ -2324,7 +2324,7 @@ END
 
 STRINGTABLE
 BEGIN
-    IDR_MAINFRAME           "MPC-BE"
+    IDR_MAINFRAME           "mpc-3d"
 END
 
 STRINGTABLE
@@ -2518,7 +2518,7 @@ END
 
 STRINGTABLE
 BEGIN
-    AFX_IDS_APP_TITLE       "MPC-BE"
+    AFX_IDS_APP_TITLE       "mpc-3d"
 END
 
 STRINGTABLE
@@ -2621,7 +2621,7 @@ BEGIN
     IDS_CM_INTENT_RELATIVECM "Относительный колориметрический"
     IDS_CM_INTENT_SATURATION "Насыщенность"
     IDS_CM_INTENT_ABSOLUTECM "Абсолютный колориметрический"
-    IDS_WEBUI_DISABLED_PREVIEW_MSG  "Предпросмотр в настоящее время отключен. Вы можете включить его в настройках MPC-BE."
+    IDS_WEBUI_DISABLED_PREVIEW_MSG  "Предпросмотр в настоящее время отключен. Вы можете включить его в настройках mpc-3d."
 END
 
 STRINGTABLE
@@ -2667,7 +2667,7 @@ BEGIN
     IDC_CHECK_RELATIVETO    "Стандартное состояние наследуется другими стилями там, где оно ещё не определено."
     IDC_CHECK_ALLOW_DROPPING_SUBPIC  "Отключение этой опции позволит предотвратить мигание субтитров, но может привести к пропуску видеокадров"
     IDC_CHECK_SPCANIMWITHBUFFER  "Позволяет анимировать субтитры, если число кэшируемых страниц больше 0. Отключение опции освобождает немного ресурсов ЦПУ. Отключите, если присутствует мерцание субтитров"
-    IDC_BUTTON_EXT_SET      "После нажатия этой кнопки, выбранное состояние группы форматов будет отражать реальные ассоциации файлов для MPC-BE. Добавленные расширения обычно устанавливают состояние в ""серое"", так что не забывайте выделить их опять перед закрытием диалога!"
+    IDC_BUTTON_EXT_SET      "После нажатия этой кнопки, выбранное состояние группы форматов будет отражать реальные ассоциации файлов для mpc-3d. Добавленные расширения обычно устанавливают состояние в ""серое"", так что не забывайте выделить их опять перед закрытием диалога!"
 END
 
 STRINGTABLE
@@ -2861,7 +2861,7 @@ BEGIN
     IDS_MENU_VIDEO_ANGLE    "Угол &видео"
     IDS_RESET_SETTINGS      "Сбросить настройки"
     IDS_RESET_SETTINGS_WARNING  "Вы действительно хотите сбросить настройки плеера?\nИмейте в виду, что все ваши текущие настройки будут потеряны!"
-    IDS_RESET_SETTINGS_MUTEX  "Пожалуйста, закройте другие копии MPC-BE."
+    IDS_RESET_SETTINGS_MUTEX  "Пожалуйста, закройте другие копии mpc-3d."
     IDS_EXPORT_SETTINGS     "Экспорт настроек"
     IDS_EXPORT_SETTINGS_WARNING  "Некоторые настройки не были сохранены.\nВы хотите сохранить их перед экспортом?"
     IDS_EXPORT_SETTINGS_SUCCESS  "Настройки успешно экспортированы."
@@ -3068,9 +3068,9 @@ STRINGTABLE
 BEGIN
     IDS_ZOOM_AUTOFIT        "Вписать"
     IDS_ZOOM_AUTOFITLARGE   "Вписать большие"
-    IDS_ADD_TO_PLAYLIST     "Добавить в плейлист MPC-BE"
-    IDS_OPEN_WITH_MPC       "Воспроизвести в MPC-BE"
-    IDS_CANNOT_CHANGE_FORMAT  "У MPC-BE недостаточно привилегий для изменения ассоциаций файлов. Нажмите на кнопку ""Изменить"" для изменения с администраторскими правами."
+    IDS_ADD_TO_PLAYLIST     "Добавить в плейлист mpc-3d"
+    IDS_OPEN_WITH_MPC       "Воспроизвести в mpc-3d"
+    IDS_CANNOT_CHANGE_FORMAT  "У mpc-3d недостаточно привилегий для изменения ассоциаций файлов. Нажмите на кнопку ""Изменить"" для изменения с администраторскими правами."
     IDS_APP_DESCRIPTION     "Один из наиболее мощных и настраиваемых мультимедийных проигрывателей для Windows. Изначально разрабатывался венгерским разработчиком, известным как Gabest. Эта версия имеет дополнительные возможности, такие как эксклюзивный полноэкранный режим и улучшенную поддержку Windows Vista/7."
     IDS_MAINFRM_12          "канал"
     IDS_MAINFRM_13          "каналов"
@@ -3171,7 +3171,7 @@ BEGIN
     IDS_GAIN_OSD            "Усиление: %+.1f дБ"
     IDS_BALANCE_OSD         "Баланс: %s"
     IDS_FULLSCREENMONITOR_CURRENT "Текущий"
-    IDS_MPC_CRASH           "Работа MPC-BE прервана. Чтобы помочь нам в решении этой проблемы, пожалуйста, отправьте файл '%s' на наш баг-трекер.\n\nХотите ли вы сейчас открыть папку, содержащую дамп-файл, и перейти на баг-трекер?"
+    IDS_MPC_CRASH           "Работа mpc-3d прервана. Чтобы помочь нам в решении этой проблемы, пожалуйста, отправьте файл '%s' на наш баг-трекер.\n\nХотите ли вы сейчас открыть папку, содержащую дамп-файл, и перейти на баг-трекер?"
     IDS_MPC_MINIDUMP_FAIL   "Ошибка при создании дамп-файла '%s' (ошибка %d)"
     IDS_MAINFRM_DIR_TITLE   "Выберите папку"
     IDS_MAINFRM_DIR_CHECK   "Вкл. подпапки"
@@ -3229,7 +3229,7 @@ BEGIN
     IDS_AG_REMOVING         "Удаляется: "
     IDS_MAINFRM_134         "ВНИМАНИЕ: CMainFrame::CloseMedia() вызван два или больше раз\n"
     IDS_MAINFRM_135         "КРИТИЧЕСКАЯ ОШИБКА: !!! Необходимо снять открывающий процесс !!!"
-    IDS_MAINFRM_136         "MPC-BE эксклюзивный полный экран"
+    IDS_MAINFRM_136         "mpc-3d эксклюзивный полный экран"
     IDS_MAINFRM_137         "Неизвестный формат"
     IDS_MAINFRM_138         "Смещение субтитров: %ld"
     IDS_VOLUME_GAIN_INC     "Усиление громкости - увеличить"
@@ -3258,7 +3258,7 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_CMD_USAGE           "Использование: mpc-be.exe ""путь"" [переключатели]"
+    IDS_CMD_USAGE           "Использование: mpc-3d.exe ""путь"" [переключатели]"
     IDS_CMD_PATHNAME        """путь""\tФайл или каталог для загрузки (разрешены \nмаски)"
     IDS_CMD_HELP            "/help /h /?\tПоказывает эту справку"
     IDS_CMD_DUB             "/dub ""dubname""\tЗагрузить дополнительный звуковой файл"
@@ -3724,7 +3724,7 @@ BEGIN
     IDS_AFTERPLAYBACK_CLOSE_FILE "По окончании воспроизведения: всегда закрыть файл"
     IDS_UPDATE_ERROR_DATA   "Сервер обновлений выдает неверные данные.\n\nПовторите попытку позже."
     IDS_USING_NEWER_VERSION "Вы используете последнюю версию %s."
-    IDS_NEW_UPDATE_AVAILABLE  "Более новая версия %s найдена.\n\nВы хотите посетить сайт MPC-BE чтобы скачать её?"
+    IDS_NEW_UPDATE_AVAILABLE  "Более новая версия %s найдена.\n\nВы хотите посетить сайт mpc-3d чтобы скачать её?"
     IDS_UPDATE_ERROR_CONNECT  "Сервер обновлений не найден.\n\nПожалуйста, проверьте связь с интернетом и попробуйте снова."
     IDS_UPDATE_CLOSE        "&Закрыть"
     IDS_OSD_ZOOM            "Масштаб: %.0lf%%"
@@ -3930,14 +3930,14 @@ BEGIN
     BEGIN
         BLOCK "041904b0"
         BEGIN
-            VALUE "Comments", "Russian language resource for MPC-BE"
+            VALUE "Comments", "Russian language resource for mpc-3d"
             VALUE "CompanyName", MPC_COMP_NAME_STR
-            VALUE "FileDescription", "Russian language resource for MPC-BE"
+            VALUE "FileDescription", "Russian language resource for mpc-3d"
             VALUE "FileVersion", MPC_VERSION_FULL_STR
-            VALUE "InternalName", "mpc-be"
+            VALUE "InternalName", "mpc-3d"
             VALUE "LegalCopyright", MPC_COPYRIGHT_STR
             VALUE "OriginalFilename", "mpcresources.ru.dll"
-            VALUE "ProductName", "MPC-BE"
+            VALUE "ProductName", "mpc-3d"
             VALUE "ProductVersion", MPC_VERSION_STR
         END
     END

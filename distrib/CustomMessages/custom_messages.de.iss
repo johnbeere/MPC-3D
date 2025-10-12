@@ -1,14 +1,14 @@
-﻿;
+;
 ; (C) 2024 see Authors.txt
 ;
-; This file is part of MPC-BE.
+; This file is part of mpc-3d.
 ;
-; MPC-BE is free software; you can redistribute it and/or modify
+; mpc-3d is free software; you can redistribute it and/or modify
 ; it under the terms of the GNU General Public License as published by
 ; the Free Software Foundation; either version 3 of the License, or
 ; (at your option) any later version.
 ;
-; MPC-BE is distributed in the hope that it will be useful,
+; mpc-3d is distributed in the hope that it will be useful,
 ; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ; GNU General Public License for more details.
@@ -37,12 +37,12 @@ de.langid=00000002
 de.langcode=de
 de.comp_mpciconlib=Icon-Bibliothek
 de.comp_mpcresources=Übersetzungen (u.a. deutsch)
-de.comp_mpcbeshellext=Alternative Kontextmenü-Erweiterung
+de.comp_MPC3Dshellext=Alternative Kontextmenü-Erweiterung
 de.comp_intel_msdk=H.264/MVC Decoder
-de.msg_DeleteSettings=Wollen Sie auch die Einstellungen von MPC-BE löschen?%n%nWenn Sie MPC-BE neu installieren möchten, müssen Sie diese Einstellungen nicht löschen.
+de.msg_DeleteSettings=Wollen Sie auch die Einstellungen von mpc-3d löschen?%n%nWenn Sie mpc-3d neu installieren möchten, müssen Sie diese Einstellungen nicht löschen.
 de.msg_NoD3DX9DLL_found=Die neueste DirectX-Runtime ist nicht installiert!%n%nLaden Sie die neueste DirectX-Runtime vom Juni 2010 herunter und installieren Sie sie, unabhängig von Ihrem Betriebssystem.
-de.msg_SetupIsRunningWarning=Das Installationsprogramm von MPC-BE wird bereits ausgeführt!
-de.msg_simd_sse2=Für diesen Build von MPC-BE ist eine CPU mit SSE2-Unterstützung erforderlich.%n%nIhre CPU unterstützt diese Befehlssatzerweiterung nicht.
+de.msg_SetupIsRunningWarning=Das Installationsprogramm von mpc-3d wird bereits ausgeführt!
+de.msg_simd_sse2=Für diesen Build von mpc-3d ist eine CPU mit SSE2-Unterstützung erforderlich.%n%nIhre CPU unterstützt diese Befehlssatzerweiterung nicht.
 de.tsk_AllUsers=Für alle Benutzer
 de.tsk_CurrentUser=Für aktuellen Benutzer
 de.tsk_Other=Weitere Aufgaben:

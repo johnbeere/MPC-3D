@@ -19,9 +19,9 @@
 
 #include "stdafx.h"
 #include "PropPageFrameDefault.h"
-// <MPC-BE Custom Code>
+// <mpc-3d Custom Code>
 #include "../../../DSUtil/SysVersion.h"
-// </MPC-BE Custom Code>
+// </mpc-3d Custom Code>
 
 
 namespace TreePropSheet
@@ -291,9 +291,9 @@ CRect CPropPageFrameDefault::CalcCaptionArea()
 
 void CPropPageFrameDefault::DrawCaption(CDC *pDc, CRect rect, LPCTSTR lpszCaption, HICON hIcon)
 {
-	// <MPC-BE Custom Code>
+	// <mpc-3d Custom Code>
 	COLORREF	clrLeft = GetSysColor(COLOR_ACTIVECAPTION);
-	// </MPC-BE Custom Code>
+	// </mpc-3d Custom Code>
 	COLORREF	clrRight = pDc->GetPixel(rect.right-1, rect.top);
 	FillGradientRectH(pDc, rect, clrLeft, clrRight);
 
@@ -319,10 +319,10 @@ void CPropPageFrameDefault::DrawCaption(CDC *pDc, CRect rect, LPCTSTR lpszCaptio
 	pSysFont->GetLogFont(&lf);
 	lf.lfHeight = -(rect.Height() * 72 / 96);
 	lf.lfWidth = 0;
-	// <MPC-BE Custom Code>
+	// <mpc-3d Custom Code>
 	CString face = _T("Segoe UI");
 	_tcscpy_s(lf.lfFaceName, face);
-	// <MPC-BE Custom Code>
+	// <mpc-3d Custom Code>
 	CFont f;
 	f.CreateFontIndirectW(&lf);
 	pDc->SelectObject(&f);

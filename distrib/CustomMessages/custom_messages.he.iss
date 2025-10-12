@@ -1,14 +1,14 @@
-﻿;
+;
 ; (C) 2024 see Authors.txt
 ;
-; This file is part of MPC-BE.
+; This file is part of mpc-3d.
 ;
-; MPC-BE is free software; you can redistribute it and/or modify
+; mpc-3d is free software; you can redistribute it and/or modify
 ; it under the terms of the GNU General Public License as published by
 ; the Free Software Foundation; either version 3 of the License, or
 ; (at your option) any later version.
 ;
-; MPC-BE is distributed in the hope that it will be useful,
+; mpc-3d is distributed in the hope that it will be useful,
 ; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ; GNU General Public License for more details.
@@ -37,12 +37,12 @@ he.langid=00001037
 he.langcode=he
 he.comp_mpciconlib=ספריית אייקונים
 he.comp_mpcresources=תרגומים
-he.comp_mpcbeshellext=Install the shell extension
+he.comp_MPC3Dshellext=Install the shell extension
 he.comp_intel_msdk=H.264 MVC 3D Decoder
-he.msg_DeleteSettings=האם ברצונך גם למחוק את ההגדרות של MPC-BE?%n%nאם אתה מתכנן להתקין את MPC-BE בשנית, אינך חייב להסירן.
+he.msg_DeleteSettings=האם ברצונך גם למחוק את ההגדרות של mpc-3d?%n%nאם אתה מתכנן להתקין את mpc-3d בשנית, אינך חייב להסירן.
 he.msg_NoD3DX9DLL_found=סביבת הריצה של ה-DirectX הכי חדש אינה מותקנת.%n%nאנא הורד והתקן את סביבת הריצה הכי חדשה June 2010 בלי קשר למערכת ההפעלה שברשותך.
-he.msg_SetupIsRunningWarning=ההתקנה של MPC-BE כבר רצה!
-he.msg_simd_sse2=גרסה זו של MPC-BE דורשת מעבד עם תמיכה בהרחבת SSE2.%n%nהמעבד שברשותך אינו תומך בכך.
+he.msg_SetupIsRunningWarning=ההתקנה של mpc-3d כבר רצה!
+he.msg_simd_sse2=גרסה זו של mpc-3d דורשת מעבד עם תמיכה בהרחבת SSE2.%n%nהמעבד שברשותך אינו תומך בכך.
 he.tsk_AllUsers=עבור כל המשתמשים
 he.tsk_CurrentUser=עבור המשתמש הנוכחי בלבד
 he.tsk_Other=פעולות אחרות:

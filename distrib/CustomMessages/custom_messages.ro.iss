@@ -1,14 +1,14 @@
-﻿;
+;
 ; (C) 2024 see Authors.txt
 ;
-; This file is part of MPC-BE.
+; This file is part of mpc-3d.
 ;
-; MPC-BE is free software; you can redistribute it and/or modify
+; mpc-3d is free software; you can redistribute it and/or modify
 ; it under the terms of the GNU General Public License as published by
 ; the Free Software Foundation; either version 3 of the License, or
 ; (at your option) any later version.
 ;
-; MPC-BE is distributed in the hope that it will be useful,
+; mpc-3d is distributed in the hope that it will be useful,
 ; but WITHOUT ANY WARRANTY; without even the implied warranty of
 ; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ; GNU General Public License for more details.
@@ -37,12 +37,12 @@ ro.langid=00001048
 ro.langcode=ro
 ro.comp_mpciconlib=Bibliotecă de pictograme
 ro.comp_mpcresources=Traduceri
-ro.comp_mpcbeshellext=Instalează extensia shell
+ro.comp_MPC3Dshellext=Instalează extensia shell
 ro.comp_intel_msdk=Decodorul H.264 MVC 3D
-ro.msg_DeleteSettings=Dorești de asemenea, să ştergi setările pentru MPC-BE?%n%nDacă vrei să reinstalezi MPC-BE, atunci nu trebuie să le ştergi.
+ro.msg_DeleteSettings=Dorești de asemenea, să ştergi setările pentru mpc-3d?%n%nDacă vrei să reinstalezi mpc-3d, atunci nu trebuie să le ştergi.
 ro.msg_NoD3DX9DLL_found=Cel mai recent runtime DirectX nu este instalat!%n%nTe rugăm să descarci și să instalezi cel mai recent runtime DirectX din iunie 2010, indiferent de sistemul tău de operare.
-ro.msg_SetupIsRunningWarning=Instalatorul MPC-BE rulează deja!
-ro.msg_simd_sse2=Această versiune de MPC-BE necesită un procesor cu suport pentru extensii SSE2.%n%nProcesorul tău nu are aceste capacităţi.
+ro.msg_SetupIsRunningWarning=Instalatorul mpc-3d rulează deja!
+ro.msg_simd_sse2=Această versiune de mpc-3d necesită un procesor cu suport pentru extensii SSE2.%n%nProcesorul tău nu are aceste capacităţi.
 ro.tsk_AllUsers=Pentru toţi utilizatorii
 ro.tsk_CurrentUser=Doar pentru utilizatorul actual
 ro.tsk_Other=Alte activităţi:

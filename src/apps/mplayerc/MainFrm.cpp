@@ -2,14 +2,14 @@
  * (C) 2003-2006 Gabest
  * (C) 2006-2025 see Authors.txt
  *
- * This file is part of MPC-BE.
+ * This file is part of mpc-3d.
  *
- * MPC-BE is free software; you can redistribute it and/or modify
+ * mpc-3d is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
- * MPC-BE is distributed in the hope that it will be useful,
+ * mpc-3d is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -134,7 +134,7 @@ public:
 };
 
 
-static LPCWSTR s_strPlayerTitle = "MPC-BE "
+static LPCWSTR s_strPlayerTitle = "mpc-3d "
 #ifdef _WIN64
 	L"x64 "
 #endif
@@ -323,8 +323,8 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
 	ON_COMMAND_RANGE(ID_ASPECTRATIO_START, ID_ASPECTRATIO_END, OnViewAspectRatio)
 	ON_UPDATE_COMMAND_UI_RANGE(ID_ASPECTRATIO_START, ID_ASPECTRATIO_END, OnUpdateViewAspectRatio)
 	ON_COMMAND(ID_ASPECTRATIO_NEXT, OnViewAspectRatioNext)
-	ON_COMMAND_RANGE(ID_STEREO3D_AUTO, ID_STEREO3D_OVERUNDER, OnViewStereo3DMode)
-	ON_UPDATE_COMMAND_UI_RANGE(ID_STEREO3D_AUTO, ID_STEREO3D_OVERUNDER, OnUpdateViewStereo3DMode)
+	ON_COMMAND_RANGE(ID_STEREO3D_AUTO, ID_STEREO3D_SIDEBYSIDE_SWAPPED, OnViewStereo3DMode)
+	ON_UPDATE_COMMAND_UI_RANGE(ID_STEREO3D_AUTO, ID_STEREO3D_SIDEBYSIDE_SWAPPED, OnUpdateViewStereo3DMode)
 	ON_UPDATE_COMMAND_UI(ID_STEREO3D_SWAP_LEFTRIGHT, OnUpdateViewSwapLeftRight)
 	ON_COMMAND(ID_STEREO3D_SWAP_LEFTRIGHT, OnViewSwapLeftRight)
 	ON_COMMAND_RANGE(ID_ONTOP_NEVER, ID_ONTOP_WHILEPLAYINGVIDEO, OnViewOntop)
@@ -1251,7 +1251,7 @@ void CMainFrame::ShowTrayIcon(bool fShow)
 			tnid.hIcon = (HICON)LoadImageW(AfxGetInstanceHandle(), MAKEINTRESOURCEW(IDR_MAINFRAME), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR);
 			tnid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
 			tnid.uCallbackMessage = WM_NOTIFYICON;
-			StringCchCopyW(tnid.szTip, std::size(tnid.szTip), L"MPC-BE");
+			StringCchCopyW(tnid.szTip, std::size(tnid.szTip), L"mpc-3d");
 			Shell_NotifyIconW(NIM_ADD, &tnid);
 
 			m_bTrayIcon = true;
@@ -1339,6 +1339,30 @@ void CMainFrame::RecalcLayout(BOOL bNotify)
 	__super::RecalcLayout(bNotify);
 
 	m_wndSeekBar.HideToolTip();
+
+	// Hide toolbar and status bar in SBS 3D fullscreen mode
+	const CAppSettings& s = AfxGetAppSettings();
+	const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+	                     (m_bFullScreen || IsD3DFullScreenMode()));
+	if (bSBS3D) {
+		m_wndToolBar.ShowWindow(SW_HIDE);
+		m_wndStatusBar.ShowWindow(SW_HIDE);
+
+		// Reposition seekbar to extend to the bottom of the client area
+		CRect clientRect;
+		GetClientRect(&clientRect);
+
+		CRect seekbarRect;
+		m_wndSeekBar.GetWindowRect(&seekbarRect);
+		ScreenToClient(&seekbarRect);
+
+		// Extend seekbar to bottom of client area
+		seekbarRect.bottom = clientRect.bottom;
+		m_wndSeekBar.MoveWindow(&seekbarRect);
+	} else {
+		m_wndToolBar.ShowWindow(SW_SHOW);
+		m_wndStatusBar.ShowWindow(SW_SHOW);
+	}
 
 	CRect r;
 	GetWindowRect(&r);
@@ -2325,6 +2349,14 @@ void CMainFrame::OnActivateApp(BOOL bActive, DWORD dwThreadID)
 			}
 		} else {
 			const CAppSettings& s = AfxGetAppSettings();
+
+			// In SBS 3D mode, always keep window topmost to maintain 3D display
+			const bool bSBS3D = (s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+			if (bSBS3D) {
+				// Keep topmost status to help Reality Hub maintain 3D mode
+				return;
+			}
+
 			const int i = s.iOnTop;
 			bool bTopMost = false;
 			if (i == 0) {
@@ -3711,6 +3743,12 @@ BOOL CMainFrame::MouseMessage(UINT id, UINT nFlags, CPoint point)
 	}
 
 	WORD cmd = AssignedMouseToCmd(id, nFlags);
+
+	// In fullscreen mode, force single-click to always pause/play, never exit fullscreen
+	if ((m_bFullScreen || IsD3DFullScreenMode()) && id == MOUSE_CLICK_LEFT) {
+		cmd = ID_PLAY_PLAYPAUSE;
+	}
+
 	if (cmd) {
 		SendMessageW(WM_COMMAND, cmd);
 		return TRUE;
@@ -3721,7 +3759,11 @@ BOOL CMainFrame::MouseMessage(UINT id, UINT nFlags, CPoint point)
 
 void CMainFrame::OnLButtonDown(UINT nFlags, CPoint point)
 {
-	if (m_bIsMPCVRExclusiveMode && m_OSD.OnLButtonDown(nFlags, point)) {
+	// In SBS 3D mode, skip OSD and use PlayerSeekBar instead
+	const CAppSettings& s = AfxGetAppSettings();
+	const bool bSBS3D = (s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+
+	if (m_bIsMPCVRExclusiveMode && !bSBS3D && m_OSD.OnLButtonDown(nFlags, point)) {
 		return;
 	}
 
@@ -3761,7 +3803,11 @@ void CMainFrame::OnLButtonUp(UINT nFlags, CPoint point)
 {
 	m_bWaitingRButtonUp = false;
 
-	if (m_bIsMPCVRExclusiveMode && m_OSD.OnLButtonUp(nFlags, point)) {
+	// In SBS 3D mode, skip OSD and use PlayerSeekBar instead
+	const CAppSettings& s = AfxGetAppSettings();
+	const bool bSBS3D = (s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+
+	if (m_bIsMPCVRExclusiveMode && !bSBS3D && m_OSD.OnLButtonUp(nFlags, point)) {
 		return;
 	}
 
@@ -3793,10 +3839,9 @@ void CMainFrame::OnLButtonUp(UINT nFlags, CPoint point)
 
 void CMainFrame::OnLButtonDblClk(UINT nFlags, CPoint point)
 {
-	if (m_bLeftMouseDown) {
-		MouseMessage(MOUSE_CLICK_LEFT, nFlags, point);
-		m_bLeftMouseDown = FALSE;
-	}
+	// Don't trigger single-click action on double-click to avoid conflicts
+	// (e.g., double-click for fullscreen shouldn't also toggle play/pause)
+	m_bLeftMouseDown = FALSE;
 
 	if (!MouseMessage(MOUSE_CLICK_LEFT_DBL, nFlags, point)) {
 		__super::OnLButtonDblClk(nFlags, point);
@@ -3950,7 +3995,10 @@ void CMainFrame::OnMouseMove(UINT nFlags, CPoint point)
 			StopAutoHideCursor();
 			SetTimer(TIMER_MOUSEHIDER, 2000, nullptr);
 
-			if (m_OSD.OnMouseMove(nFlags, point)) {
+			// In SBS 3D mode, skip OSD and use PlayerSeekBar instead
+			const bool bSBS3D = (s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+
+			if (!bSBS3D && m_OSD.OnMouseMove(nFlags, point)) {
 				KillTimer(TIMER_MOUSEHIDER);
 			} else {
 				SetCursor(LoadCursorW(nullptr, IDC_ARROW));
@@ -3971,24 +4019,33 @@ void CMainFrame::OnMouseMove(UINT nFlags, CPoint point)
 				KillTimer(TIMER_FULLSCREENCONTROLBARHIDER);
 				SetTimer(TIMER_MOUSEHIDER, 2000, nullptr);
 			} else if (nTimeOut == 0) {
+				// For SBS 3D mode, use seekbar that pops up at bottom
+				const bool bSBS3D = (s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+
 				CRect r;
 				GetClientRect(r);
 				r.top = r.bottom;
 
-				int i = 1;
-				for (const auto& pBar : m_bars) {
-					CSize size = pBar->CalcFixedLayout(FALSE, TRUE);
-					if (s.nCS & i) {
-						r.top -= size.cy;
+				if (bSBS3D) {
+					// For SBS 3D, calculate seekbar region
+					int seekbarHeight = m_wndSeekBar.CalcFixedLayout(FALSE, TRUE).cy;
+					r.top = r.bottom - seekbarHeight;
+				} else {
+					int i = 1;
+					for (const auto& pBar : m_bars) {
+						CSize size = pBar->CalcFixedLayout(FALSE, TRUE);
+						if (s.nCS & i) {
+							r.top -= size.cy;
+						}
+						i <<= 1;
 					}
-					i <<= 1;
-				}
 
-				// HACK: the controls would cover the menu too early hiding some buttons
-				if (GetPlaybackMode() == PM_DVD
-					&& (m_iDVDDomain == DVD_DOMAIN_VideoManagerMenu
-						|| m_iDVDDomain == DVD_DOMAIN_VideoTitleSetMenu)) {
-					r.top = r.bottom - 10;
+					// HACK: the controls would cover the menu too early hiding some buttons
+					if (GetPlaybackMode() == PM_DVD
+						&& (m_iDVDDomain == DVD_DOMAIN_VideoManagerMenu
+							|| m_iDVDDomain == DVD_DOMAIN_VideoTitleSetMenu)) {
+						r.top = r.bottom - 10;
+					}
 				}
 
 				m_bHideCursor = false;
@@ -7889,7 +7946,7 @@ void CMainFrame::OnViewRotate(UINT nID)
 			}
 
 			CString info;
-			info.Format(L"Rotation: %d°", rotation);
+			info.Format(L"Rotation: %dï¿½", rotation);
 			SendStatusMessage(info, 3000);
 		}
 	}
@@ -7964,7 +8021,7 @@ void CMainFrame::OnViewStereo3DMode(UINT nID)
 	CRenderersSettings& rs = s.m_VRSettings;
 
 	s.iStereo3DMode = nID - ID_STEREO3D_AUTO;
-	ASSERT(s.iStereo3DMode >= STEREO3D_AUTO && s.iStereo3DMode <= STEREO3D_OVERUNDER);
+	ASSERT(s.iStereo3DMode >= STEREO3D_AUTO && s.iStereo3DMode <= STEREO3D_SIDEBYSIDE_SWAPPED);
 
 	BOOL bMvcActive = FALSE;
 	if (CComQIPtr<IExFilterConfig> pEFC = FindFilter(__uuidof(CMPCVideoDecFilter), m_pGB)) {
@@ -7975,8 +8032,11 @@ void CMainFrame::OnViewStereo3DMode(UINT nID)
 		case STEREO3D_ROWINTERLEAVED_2X: iMvcOutputMode = MVC_OUTPUT_TopBottom;     break;
 		case STEREO3D_HALFOVERUNDER:     iMvcOutputMode = MVC_OUTPUT_HalfTopBottom; break;
 		case STEREO3D_OVERUNDER:         iMvcOutputMode = MVC_OUTPUT_TopBottom;     break;
+		case STEREO3D_SIDEBYSIDE:
+		case STEREO3D_SIDEBYSIDE_SWAPPED: iMvcOutputMode = MVC_OUTPUT_SideBySide;    break;
 		}
-		const int mvc_mode_value = (iMvcOutputMode << 16) | (s.bStereo3DSwapLR ? 1 : 0);
+		const bool bSwapLR = s.bStereo3DSwapLR || (s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+		const int mvc_mode_value = (iMvcOutputMode << 16) | (bSwapLR ? 1 : 0);
 
 		pEFC->Flt_SetInt("mvc_mode", mvc_mode_value);
 		pEFC->Flt_GetInt("decode_mode_mvc", &bMvcActive);
@@ -8018,8 +8078,11 @@ void CMainFrame::OnViewSwapLeftRight()
 			case STEREO3D_ROWINTERLEAVED_2X: iMvcOutputMode = MVC_OUTPUT_TopBottom;     break;
 			case STEREO3D_HALFOVERUNDER:     iMvcOutputMode = MVC_OUTPUT_HalfTopBottom; break;
 			case STEREO3D_OVERUNDER:         iMvcOutputMode = MVC_OUTPUT_TopBottom;     break;
+			case STEREO3D_SIDEBYSIDE:
+			case STEREO3D_SIDEBYSIDE_SWAPPED: iMvcOutputMode = MVC_OUTPUT_SideBySide;    break;
 			}
-			const int mvc_mode_value = (iMvcOutputMode << 16) | (s.bStereo3DSwapLR ? 1 : 0);
+			const bool bSwapLR = s.bStereo3DSwapLR || (s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+			const int mvc_mode_value = (iMvcOutputMode << 16) | (bSwapLR ? 1 : 0);
 
 			pEFC->Flt_SetInt("mvc_mode", mvc_mode_value);
 		}
@@ -8106,6 +8169,16 @@ void CMainFrame::OnPlayPlay()
 
 				strOSD.Format(ResStr(IDS_CAPTURE_CHANNEL_FREQ), lChannel, lFreq / 1000000.0);
 				bShowOSD = s.ShowOSD.Enable;
+			}
+		}
+
+		// Auto-enter fullscreen when playing (for Samsung Reality Hub 3D)
+		if (!m_bFullScreen && !IsD3DFullScreenMode()) {
+			SendMessageW(WM_COMMAND, ID_VIEW_FULLSCREEN);
+
+			// In SBS 3D mode, ensure window stays on top to maintain 3D display
+			if (s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) {
+				SetWindowPos(&wndTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 			}
 		}
 
@@ -10403,7 +10476,7 @@ void CMainFrame::PlayFavoriteFile(SessionInfo fav) // use a copy of SessionInfo
 
 	// NOTE: This is just for the favorites but we could add a global settings that does this always when on.
 	//       Could be useful when using removable devices. All you have to do then is plug in your 500 gb drive,
-	//       full with movies and/or music, start MPC-BE (from the 500 gb drive) with a preloaded playlist and press play.
+	//       full with movies and/or music, start mpc-3d (from the 500 gb drive) with a preloaded playlist and press play.
 	if (StartsWith(fav.Path, L"?:\\")) {
 		CString exepath(GetProgramPath());
 
@@ -10509,7 +10582,7 @@ void CMainFrame::OnHelpDocumentation()
 
 void CMainFrame::OnHelpToolbarImages()
 {
-	ShellExecuteW(m_hWnd, L"open", L"https://sourceforge.net/projects/mpcbe/files/Toolbars/", nullptr, nullptr, SW_SHOWDEFAULT);
+	ShellExecuteW(m_hWnd, L"open", L"https://sourceforge.net/projects/MPC3D/files/Toolbars/", nullptr, nullptr, SW_SHOWDEFAULT);
 }
 
 /*
@@ -18163,7 +18236,7 @@ afx_msg void CMainFrame::OnLanguage(UINT nID)
 
 	if (nID == CMPlayerCApp::GetLanguageIndex(ID_LANGUAGE_HEBREW)) { // Show a warning when switching to Hebrew (must not be translated)
 		MessageBoxW(L"The Hebrew translation will be correctly displayed (with a right-to-left layout) after restarting the application.\n",
-					L"MPC-BE", MB_ICONINFORMATION | MB_OK);
+					L"mpc-3d", MB_ICONINFORMATION | MB_OK);
 	}
 
 	CMPlayerCApp::SetLanguage(nID);

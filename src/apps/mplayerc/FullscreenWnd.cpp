@@ -2,14 +2,14 @@
  * (C) 2003-2006 Gabest
  * (C) 2006-2023 see Authors.txt
  *
- * This file is part of MPC-BE.
+ * This file is part of mpc-3d.
  *
- * MPC-BE is free software; you can redistribute it and/or modify
+ * mpc-3d is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
- * MPC-BE is distributed in the hope that it will be useful,
+ * mpc-3d is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -58,7 +58,11 @@ int CFullscreenWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 void CFullscreenWnd::OnLButtonDown(UINT nFlags, CPoint point)
 {
 	if (m_pMainFrame) {
-		if (!(m_pMainFrame->IsD3DFullScreenMode() && m_pMainFrame->m_OSD.OnLButtonDown(nFlags, point))) {
+		// In SBS 3D mode, skip OSD and use PlayerSeekBar instead
+		const CAppSettings& s = AfxGetAppSettings();
+		const bool bSBS3D = (s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+
+		if (!(m_pMainFrame->IsD3DFullScreenMode() && !bSBS3D && m_pMainFrame->m_OSD.OnLButtonDown(nFlags, point))) {
 			m_pMainFrame->PostMessageW(WM_LBUTTONDOWN, nFlags, MAKELPARAM(point.x, point.y));
 		}
 		return;
@@ -70,7 +74,11 @@ void CFullscreenWnd::OnLButtonDown(UINT nFlags, CPoint point)
 void CFullscreenWnd::OnLButtonUp(UINT nFlags, CPoint point)
 {
 	if (m_pMainFrame) {
-		if (!(m_pMainFrame->IsD3DFullScreenMode() && m_pMainFrame->m_OSD.OnLButtonUp(nFlags, point))) {
+		// In SBS 3D mode, skip OSD and use PlayerSeekBar instead
+		const CAppSettings& s = AfxGetAppSettings();
+		const bool bSBS3D = (s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+
+		if (!(m_pMainFrame->IsD3DFullScreenMode() && !bSBS3D && m_pMainFrame->m_OSD.OnLButtonUp(nFlags, point))) {
 			m_pMainFrame->PostMessageW(WM_RBUTTONDOWN, nFlags, MAKELPARAM(point.x, point.y));
 		}
 		return;
@@ -89,7 +97,11 @@ void CFullscreenWnd::OnMouseMove(UINT nFlags, CPoint point)
 	}
 
 	if (m_pMainFrame) {
-		if (m_pMainFrame->IsD3DFullScreenMode() && m_pMainFrame->m_OSD.OnMouseMove(nFlags, point)) {
+		// In SBS 3D mode, skip OSD and use PlayerSeekBar instead
+		const CAppSettings& s = AfxGetAppSettings();
+		const bool bSBS3D = (s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+
+		if (m_pMainFrame->IsD3DFullScreenMode() && !bSBS3D && m_pMainFrame->m_OSD.OnMouseMove(nFlags, point)) {
 			m_pMainFrame->KillTimer(CMainFrame::TIMER_MOUSEHIDER);
 		} else {
 			m_pMainFrame->PostMessageW(WM_MOUSEMOVE, nFlags, MAKELPARAM(point.x, point.y));

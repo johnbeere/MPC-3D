@@ -2,14 +2,14 @@
  * (C) 2003-2006 Gabest
  * (C) 2006-2020 see Authors.txt
  *
- * This file is part of MPC-BE.
+ * This file is part of mpc-3d.
  *
- * MPC-BE is free software; you can redistribute it and/or modify
+ * mpc-3d is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
- * MPC-BE is distributed in the hope that it will be useful,
+ * mpc-3d is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -304,7 +304,7 @@ void udf_free(tp_udf_file f)
 #define udf_PATH_DELIMITERS "/\\"
 
 #pragma warning(push)
-#pragma warning(disable: 4996) // 'strtok' function may be unsafe, ñonsider using strtok_s instead.
+#pragma warning(disable: 4996) // 'strtok' function may be unsafe, ï¿½onsider using strtok_s instead.
 
 static tp_udf_file udf_ff_traverse(const HANDLE hDrive, tp_udf_file f, char *token)
 {

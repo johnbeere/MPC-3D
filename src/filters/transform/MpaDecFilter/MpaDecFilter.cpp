@@ -2,14 +2,14 @@
  * (C) 2003-2006 Gabest
  * (C) 2006-2025 see Authors.txt
  *
- * This file is part of MPC-BE.
+ * This file is part of mpc-3d.
  *
- * MPC-BE is free software; you can redistribute it and/or modify
+ * mpc-3d is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
- * MPC-BE is distributed in the hope that it will be useful,
+ * mpc-3d is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -39,7 +39,7 @@ extern "C" {
 #include "AudioDecoders.h"
 
 // option names
-#define OPT_REGKEY_MpaDec   L"Software\\MPC-BE Filters\\MPC Audio Decoder"
+#define OPT_REGKEY_MpaDec   L"Software\\mpc-3d Filters\\MPC Audio Decoder"
 #define OPT_SECTION_MpaDec  L"Filters\\MPC Audio Decoder"
 #define OPTION_SFormat_i16  L"SampleFormat_int16"
 #define OPTION_SFormat_i24  L"SampleFormat_int24"

@@ -16,7 +16,7 @@
 *  with this program; if not, write to the Free Software Foundation, Inc.,
 *  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 *
-*  Adaptation for MPC-BE (C) 2016-2021 Alexandr Vodiannikov aka "Aleksoid1978" (Aleksoid1978@mail.ru)
+*  Adaptation for mpc-3d (C) 2016-2021 Alexandr Vodiannikov aka "Aleksoid1978" (Aleksoid1978@mail.ru)
 */
 
 #pragma once
@@ -48,7 +48,8 @@ enum {
   MVC_OUTPUT_Auto = 0,
   MVC_OUTPUT_Mono,          // force mono frame (left)
   MVC_OUTPUT_HalfTopBottom, // convert to stereoscopic half height anamorphic video
-  MVC_OUTPUT_TopBottom      // convert to two images packed vertically
+  MVC_OUTPUT_TopBottom,     // convert to two images packed vertically
+  MVC_OUTPUT_SideBySide     // convert to two images packed horizontally
 };
 
 class CMPCVideoDecFilter;

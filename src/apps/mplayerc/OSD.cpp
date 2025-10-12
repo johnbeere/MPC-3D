@@ -1,14 +1,14 @@
 /*
  * (C) 2006-2025 see Authors.txt
  *
- * This file is part of MPC-BE.
+ * This file is part of mpc-3d.
  *
- * MPC-BE is free software; you can redistribute it and/or modify
+ * mpc-3d is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
- * MPC-BE is distributed in the hope that it will be useful,
+ * mpc-3d is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -348,59 +348,114 @@ void COSD::DrawRect(CRect& rect, CBrush* pBrush, CPen* pPen)
 
 void COSD::DrawSeekbar()
 {
-	m_rectCursor.left = m_rectSlider.left;
-	if (m_llSeekStop > 0) {
-		m_rectCursor.left += (long)((m_rectSlider.Width() - SliderCursorWidth) * m_llSeekPos / m_llSeekStop);
+	const CAppSettings& s = AfxGetAppSettings();
+
+	// Check if we're in SBS 3D mode
+	const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+	                     (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode()));
+	const bool bSBS3DSwapped = (s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+	const int renderPasses = bSBS3D ? 2 : 1;
+	const LONG halfWidth = m_rectWnd.Width() / 2;
+
+	// For SBS 3D, we need to create half-width rectangles
+	CRect seekBar = m_rectSeekBar;
+	CRect slider = m_rectSlider;
+	CRect posText = m_rectPosText;
+
+	if (bSBS3D) {
+		// Shrink rectangles to half width
+		seekBar.right = seekBar.left + halfWidth - ScaleX(16);
+		slider.right = slider.left + (halfWidth - ScaleX(32));
+		posText.right = posText.left + (halfWidth - ScaleX(32));
 	}
-	m_rectCursor.right  = m_rectCursor.left + SliderCursorWidth;
-	m_rectCursor.top    = m_rectSeekBar.top + (m_rectSeekBar.Height() - SliderCursorHeight) / 2;
-	m_rectCursor.bottom = m_rectCursor.top + SliderCursorHeight;
 
-	DrawRect(m_rectSeekBar, &m_brushBack, &m_penBorder);
-	CRect rect(m_rectSlider);
-	rect.right = m_rectCursor.left+1;
-	DrawRect(rect, &m_brushBar2);
-	rect.left = m_rectCursor.right-1;
-	rect.right = m_rectSlider.right;
-	DrawRect(rect, &m_brushBar);
-
-	if (m_SeekbarFont.GetSafeHandle()) {
-		CStringW text = ReftimeToString2(m_llSeekPos, false);
-		if (m_llSeekStop > 0) {
-			text.Append(L" / ");
-			text.Append(ReftimeToString2(m_llSeekStop, false));
+	// Loop for each eye in SBS 3D mode (1 pass for normal, 2 for SBS 3D)
+	for (int pass = 0; pass < renderPasses; pass++) {
+		// Calculate X offset for this pass
+		LONG xOffset = 0;
+		if (bSBS3D) {
+			const bool isLeftEye = bSBS3DSwapped ? (pass == 1) : (pass == 0);
+			xOffset = isLeftEye ? 0 : halfWidth;
 		}
 
-		m_MemDC.SelectObject(m_SeekbarFont);
-		m_MemDC.SetTextColor(OSD_COLOR_CURSOR);
-		m_MemDC.DrawText(text, &m_rectPosText, DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
-	}
+		// Offset all rectangles for this eye
+		CRect eyeSeekBar = seekBar;
+		CRect eyeSlider = slider;
+		CRect eyePosText = posText;
+		CRect eyeCursor;
 
-	if (AfxGetAppSettings().fChapterMarker) {
-		CAutoLock lock(&m_CBLock);
+		eyeSeekBar.OffsetRect(xOffset, 0);
+		eyeSlider.OffsetRect(xOffset, 0);
+		eyePosText.OffsetRect(xOffset, 0);
 
-		if (m_pChapterBag && m_pChapterBag->ChapGetCount() > 1 && m_llSeekStop != 0) {
-			REFERENCE_TIME rt;
-			for (DWORD i = 0; i < m_pChapterBag->ChapGetCount(); ++i) {
-				if (SUCCEEDED(m_pChapterBag->ChapGet(i, &rt, nullptr))) {
-					__int64 pos = m_rectSlider.Width() * rt / m_llSeekStop;
-					if (pos < 0) {
-						continue;
+		// Calculate cursor position
+		eyeCursor.left = eyeSlider.left;
+		if (m_llSeekStop > 0) {
+			eyeCursor.left += (long)((eyeSlider.Width() - SliderCursorWidth) * m_llSeekPos / m_llSeekStop);
+		}
+		eyeCursor.right  = eyeCursor.left + SliderCursorWidth;
+		eyeCursor.top    = eyeSeekBar.top + (eyeSeekBar.Height() - SliderCursorHeight) / 2;
+		eyeCursor.bottom = eyeCursor.top + SliderCursorHeight;
+
+		// Update member cursor rect (for mouse handling)
+		if (pass == 0 || !bSBS3D) {
+			m_rectCursor = eyeCursor;
+		}
+
+		// Draw seekbar background
+		DrawRect(eyeSeekBar, &m_brushBack, &m_penBorder);
+
+		// Draw played portion
+		CRect rect(eyeSlider);
+		rect.right = eyeCursor.left+1;
+		DrawRect(rect, &m_brushBar2);
+
+		// Draw unplayed portion
+		rect.left = eyeCursor.right-1;
+		rect.right = eyeSlider.right;
+		DrawRect(rect, &m_brushBar);
+
+		// Draw position text
+		if (m_SeekbarFont.GetSafeHandle()) {
+			CStringW text = ReftimeToString2(m_llSeekPos, false);
+			if (m_llSeekStop > 0) {
+				text.Append(L" / ");
+				text.Append(ReftimeToString2(m_llSeekStop, false));
+			}
+
+			m_MemDC.SelectObject(m_SeekbarFont);
+			m_MemDC.SetTextColor(OSD_COLOR_CURSOR);
+			m_MemDC.DrawText(text, &eyePosText, DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+		}
+
+		// Draw chapter markers
+		if (s.fChapterMarker) {
+			CAutoLock lock(&m_CBLock);
+
+			if (m_pChapterBag && m_pChapterBag->ChapGetCount() > 1 && m_llSeekStop != 0) {
+				REFERENCE_TIME rt;
+				for (DWORD i = 0; i < m_pChapterBag->ChapGetCount(); ++i) {
+					if (SUCCEEDED(m_pChapterBag->ChapGet(i, &rt, nullptr))) {
+						__int64 pos = eyeSlider.Width() * rt / m_llSeekStop;
+						if (pos < 0) {
+							continue;
+						}
+
+						CRect r;
+						r.left   = eyeSlider.left + (LONG)pos - SliderChapWidth / 2;
+						r.top    = eyeSeekBar.top + (eyeSeekBar.Height() - SliderChapHeight) / 2;
+						r.right  = r.left + SliderChapWidth;
+						r.bottom = r.top + SliderChapHeight;
+
+						DrawRect(r, &m_brushChapter);
 					}
-
-					CRect r;
-					r.left   = m_rectSlider.left + (LONG)pos - SliderChapWidth / 2;
-					r.top    = m_rectSeekBar.top + (m_rectSeekBar.Height() - SliderChapHeight) / 2;
-					r.right  = r.left + SliderChapWidth;
-					r.bottom = r.top + SliderChapHeight;
-
-					DrawRect(r, &m_brushChapter);
 				}
 			}
 		}
-	}
 
-	DrawRect(m_rectCursor, &m_brushCursor);
+		// Draw cursor
+		DrawRect(eyeCursor, &m_brushCursor);
+	} // end of render pass loop
 }
 
 void COSD::DrawFlybar()
@@ -527,11 +582,30 @@ void COSD::InvalidateBitmapOSD()
 
 void COSD::UpdateSeekBarPos(CPoint point)
 {
-	auto llSeekPos = m_llSeekStop * ((__int64)point.x - m_rectSlider.left) / ((__int64)m_rectSlider.Width() - SliderCursorWidth);
+	const CAppSettings& s = AfxGetAppSettings();
+	CPoint adjustedPoint = point;
+
+	// For SBS 3D mode: remap mouse coordinates so each half acts as a full seekbar
+	if ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+	    (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode())) {
+		const LONG halfWidth = m_rectWnd.Width() / 2;
+		const LONG centerX = m_rectWnd.left + halfWidth;
+
+		// Determine which half we're in and remap to full range
+		if (point.x >= centerX) {
+			// Right half: remap right half to full 0-100% range
+			adjustedPoint.x = m_rectWnd.left + ((point.x - centerX) * 2);
+		} else {
+			// Left half: remap left half to full 0-100% range
+			adjustedPoint.x = m_rectWnd.left + ((point.x - m_rectWnd.left) * 2);
+		}
+	}
+
+	auto llSeekPos = m_llSeekStop * ((__int64)adjustedPoint.x - m_rectSlider.left) / ((__int64)m_rectSlider.Width() - SliderCursorWidth);
 	llSeekPos = std::clamp(llSeekPos, 0ll, m_llSeekStop);
 
 	if (llSeekPos != m_llSeekPos) {
-		if (AfxGetAppSettings().fFastSeek ^ (GetKeyState(VK_SHIFT) < 0)) {
+		if (s.fFastSeek ^ (GetKeyState(VK_SHIFT) < 0)) {
 			m_pMainFrame->GetClosestKeyFrame(llSeekPos);
 		}
 
@@ -550,18 +624,38 @@ bool COSD::OnMouseMove(UINT nFlags, CPoint point)
 			bRet = true;
 			UpdateSeekBarPos(point);
 			InvalidateBitmapOSD();
-		} else if (m_rectSeekBar.PtInRect(point)) {
-			bRet = true;
-			if (!m_bSeekBarVisible) {
-				if (m_pMainFrame->IsD3DFullScreenMode()) {
-					m_pMainFrame->m_pFullscreenWnd->SetCursor(IDC_HAND);
-				} else {
-					SetCursor(LoadCursorW(nullptr, IDC_HAND));
-				}
-				m_bSeekBarVisible = true;
-				InvalidateBitmapOSD();
+		} else {
+			// Check if we're over the seekbar (considering SBS 3D mode)
+			const CAppSettings& s = AfxGetAppSettings();
+			const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+			                     (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode()));
+
+			bool bOverSeekBar = false;
+			if (bSBS3D) {
+				// In SBS mode, check if mouse is over either half's seekbar
+				const LONG halfWidth = m_rectWnd.Width() / 2;
+				CRect leftSeekBar = m_rectSeekBar;
+				leftSeekBar.right = leftSeekBar.left + halfWidth - ScaleX(16);
+				CRect rightSeekBar = leftSeekBar;
+				rightSeekBar.OffsetRect(halfWidth, 0);
+
+				bOverSeekBar = leftSeekBar.PtInRect(point) || rightSeekBar.PtInRect(point);
+			} else {
+				bOverSeekBar = m_rectSeekBar.PtInRect(point);
 			}
-		} else if (m_rectFlyBar.PtInRect(point)) {
+
+			if (bOverSeekBar) {
+				bRet = true;
+				if (!m_bSeekBarVisible) {
+					if (m_pMainFrame->IsD3DFullScreenMode()) {
+						m_pMainFrame->m_pFullscreenWnd->SetCursor(IDC_HAND);
+					} else {
+						SetCursor(LoadCursorW(nullptr, IDC_HAND));
+					}
+					m_bSeekBarVisible = true;
+					InvalidateBitmapOSD();
+				}
+			} else if (m_rectFlyBar.PtInRect(point)) {
 			bRet = true;
 			if (!m_bFlyBarVisible) {
 				if (m_pMainFrame->IsD3DFullScreenMode()) {
@@ -600,8 +694,9 @@ bool COSD::OnMouseMove(UINT nFlags, CPoint point)
 					}
 				}
 			}
-		} else if (m_bSeekBarVisible || m_bFlyBarVisible) {
-			OnMouseLeave();
+			} else if (m_bSeekBarVisible || m_bFlyBarVisible) {
+				OnMouseLeave();
+			}
 		}
 	}
 
@@ -643,10 +738,31 @@ bool COSD::OnLButtonDown(UINT nFlags, CPoint point)
 			bRet				= true;
 		} else if (m_rectExitButton.PtInRect(point) || m_rectCloseButton.PtInRect(point)) {
 			bRet				= true;
-		} else if (m_rectSeekBar.PtInRect(point)) {
-			m_bSeekBarVisible	= true;
-			bRet				= true;
-			UpdateSeekBarPos(point);
+		} else {
+			// Check if we're clicking the seekbar (considering SBS 3D mode)
+			const CAppSettings& s = AfxGetAppSettings();
+			const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+			                     (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode()));
+
+			bool bClickedSeekBar = false;
+			if (bSBS3D) {
+				// In SBS mode, check if mouse clicked either half's seekbar
+				const LONG halfWidth = m_rectWnd.Width() / 2;
+				CRect leftSeekBar = m_rectSeekBar;
+				leftSeekBar.right = leftSeekBar.left + halfWidth - ScaleX(16);
+				CRect rightSeekBar = leftSeekBar;
+				rightSeekBar.OffsetRect(halfWidth, 0);
+
+				bClickedSeekBar = leftSeekBar.PtInRect(point) || rightSeekBar.PtInRect(point);
+			} else {
+				bClickedSeekBar = m_rectSeekBar.PtInRect(point);
+			}
+
+			if (bClickedSeekBar) {
+				m_bSeekBarVisible	= true;
+				bRet				= true;
+				UpdateSeekBarPos(point);
+			}
 		}
 	}
 
@@ -670,7 +786,25 @@ bool COSD::OnLButtonUp(UINT nFlags, CPoint point)
 			}
 		}
 
-		bRet = (m_rectCursor.PtInRect(point) || m_rectSeekBar.PtInRect(point));
+		// Check if released over seekbar (considering SBS 3D mode)
+		bool bOverSeekBar = false;
+		const CAppSettings& s = AfxGetAppSettings();
+		const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+		                     (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode()));
+
+		if (bSBS3D) {
+			const LONG halfWidth = m_rectWnd.Width() / 2;
+			CRect leftSeekBar = m_rectSeekBar;
+			leftSeekBar.right = leftSeekBar.left + halfWidth - ScaleX(16);
+			CRect rightSeekBar = leftSeekBar;
+			rightSeekBar.OffsetRect(halfWidth, 0);
+
+			bOverSeekBar = leftSeekBar.PtInRect(point) || rightSeekBar.PtInRect(point);
+		} else {
+			bOverSeekBar = m_rectSeekBar.PtInRect(point);
+		}
+
+		bRet = (m_rectCursor.PtInRect(point) || bOverSeekBar);
 	}
 
 	return bRet;

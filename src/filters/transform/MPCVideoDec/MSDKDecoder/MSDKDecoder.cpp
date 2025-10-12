@@ -16,7 +16,7 @@
 *  with this program; if not, write to the Free Software Foundation, Inc.,
 *  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 *
-*  Adaptation for MPC-BE (C) 2016-2024 Alexandr Vodiannikov aka "Aleksoid1978" (Aleksoid1978@mail.ru)
+*  Adaptation for mpc-3d (C) 2016-2024 Alexandr Vodiannikov aka "Aleksoid1978" (Aleksoid1978@mail.ru)
 */
 
 #include "stdafx.h"
@@ -579,10 +579,15 @@ HRESULT CMSDKDecoder::DeliverOutput(MVCBuffer * pBaseView, MVCBuffer * pExtraVie
     m_iOutputMode = m_iNewOutputMode;
   }
 
-  const int width  = pBaseView->surface.Info.CropW;
-  const int height = m_iOutputMode == MVC_OUTPUT_TopBottom ? pBaseView->surface.Info.CropH * 2 : pBaseView->surface.Info.CropH;
+  // For Samsung Reality Hub: SBS needs 1920x2160 per eye (3840x2160 total)
+  // So we double both width (for packing) and height (for Samsung's requirements)
+  const int width  = m_iOutputMode == MVC_OUTPUT_SideBySide ? pBaseView->surface.Info.CropW * 2 : pBaseView->surface.Info.CropW;
+  const int height = (m_iOutputMode == MVC_OUTPUT_TopBottom || m_iOutputMode == MVC_OUTPUT_SideBySide)
+                     ? pBaseView->surface.Info.CropH * 2
+                     : pBaseView->surface.Info.CropH;
 
-  CSize aspect(width, height);
+  // For SBS/OU, use original aspect ratio (before doubling), not the packed frame size
+  CSize aspect(pBaseView->surface.Info.CropW, pBaseView->surface.Info.CropH);
   ReduceDim(aspect);
   m_pFilter->SetAspect(aspect);
 
@@ -677,6 +682,89 @@ HRESULT CMSDKDecoder::DeliverOutput(MVCBuffer * pBaseView, MVCBuffer * pExtraVie
       planesize /= 2;
       PIXCONV_MEMCPY_ALIGNED(dst, srcBase, planesize);
       PIXCONV_MEMCPY_ALIGNED(dst + planesize, srcExtra, planesize);
+    }
+    else if (m_iOutputMode == MVC_OUTPUT_SideBySide) {
+      if (!m_pFrame->data[0] && av_frame_get_buffer(m_pFrame, 64) < 0) {
+        hr = E_POINTER;
+        goto error;
+      }
+
+      bool swapLR = !!m_pFilter->m_MVC_Base_View_R_flag;
+      if (m_bSwapLR) {
+        swapLR = !swapLR;
+      }
+
+      const ptrdiff_t srcLinesize = pBaseView->surface.Data.PitchLow;
+      const int halfwidth = width / 2;
+      const int srcHeight = pBaseView->surface.Info.CropH;  // Original source height
+
+      // For side-by-side with 2x vertical upscaling using bilinear interpolation
+      // This gives much smoother results than simple line doubling
+
+      // Allocate temp buffers for bilinear averaging
+      uint8_t* tempLine = (uint8_t*)_malloca(width);
+
+      // luminance
+      uint8_t* dst = m_pFrame->data[0];
+      uint8_t* srcBase = swapLR ? pExtraView->surface.Data.Y : pBaseView->surface.Data.Y;
+      uint8_t* srcExtra = swapLR ? pBaseView->surface.Data.Y : pExtraView->surface.Data.Y;
+
+      for (int y = 0; y < srcHeight - 1; y++) {
+        // Even line: copy source directly
+        memcpy(dst, srcBase, halfwidth);
+        memcpy(dst + halfwidth, srcExtra, halfwidth);
+        dst += m_pFrame->linesize[0];
+
+        // Odd line: bilinear average of current and next line
+        for (int x = 0; x < halfwidth; x++) {
+          tempLine[x] = (srcBase[x] + srcBase[x + srcLinesize] + 1) >> 1;
+          tempLine[halfwidth + x] = (srcExtra[x] + srcExtra[x + srcLinesize] + 1) >> 1;
+        }
+        memcpy(dst, tempLine, width);
+        dst += m_pFrame->linesize[0];
+
+        srcBase += srcLinesize;
+        srcExtra += srcLinesize;
+      }
+
+      // Last line: copy directly + duplicate
+      memcpy(dst, srcBase, halfwidth);
+      memcpy(dst + halfwidth, srcExtra, halfwidth);
+      dst += m_pFrame->linesize[0];
+      memcpy(dst, tempLine, width); // Reuse last averaged line
+      dst += m_pFrame->linesize[0];
+
+      // color (UV interleaved) - same bilinear logic
+      dst = m_pFrame->data[1];
+      srcBase = swapLR ? pExtraView->surface.Data.UV : pBaseView->surface.Data.UV;
+      srcExtra = swapLR ? pBaseView->surface.Data.UV : pExtraView->surface.Data.UV;
+
+      for (int y = 0; y < (srcHeight / 2) - 1; y++) {
+        // Even line: copy source directly
+        memcpy(dst, srcBase, halfwidth);
+        memcpy(dst + halfwidth, srcExtra, halfwidth);
+        dst += m_pFrame->linesize[1];
+
+        // Odd line: bilinear average
+        for (int x = 0; x < halfwidth; x++) {
+          tempLine[x] = (srcBase[x] + srcBase[x + srcLinesize] + 1) >> 1;
+          tempLine[halfwidth + x] = (srcExtra[x] + srcExtra[x + srcLinesize] + 1) >> 1;
+        }
+        memcpy(dst, tempLine, width);
+        dst += m_pFrame->linesize[1];
+
+        srcBase += srcLinesize;
+        srcExtra += srcLinesize;
+      }
+
+      // Last chroma line
+      memcpy(dst, srcBase, halfwidth);
+      memcpy(dst + halfwidth, srcExtra, halfwidth);
+      dst += m_pFrame->linesize[1];
+      memcpy(dst, tempLine, width);
+      dst += m_pFrame->linesize[1];
+
+      _freea(tempLine);
     }
     else {
       allocateFrame(true);

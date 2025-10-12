@@ -1,14 +1,14 @@
 @ECHO OFF
 REM (C) 2009-2024 see Authors.txt
 REM
-REM This file is part of MPC-BE.
+REM This file is part of mpc-3d.
 REM
-REM MPC-BE is free software; you can redistribute it and/or modify
+REM mpc-3d is free software; you can redistribute it and/or modify
 REM it under the terms of the GNU General Public License as published by
 REM the Free Software Foundation; either version 3 of the License, or
 REM (at your option) any later version.
 REM
-REM MPC-BE is distributed in the hope that it will be useful,
+REM mpc-3d is distributed in the hope that it will be useful,
 REM but WITHOUT ANY WARRANTY; without even the implied warranty of
 REM MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 REM GNU General Public License for more details.
@@ -26,12 +26,12 @@ IF /I "%~1"=="/?"     GOTO SHOWHELP
 
 IF EXIST "%~dp0..\..\..\environments.bat" CALL "%~dp0..\..\..\environments.bat"
 
-IF DEFINED MPCBE_MINGW IF DEFINED MPCBE_MSYS GOTO VarOk
-ECHO ERROR: Please define MPCBE_MINGW and MPCBE_MSYS environment variable(s)
+IF DEFINED MPC3D_MINGW IF DEFINED MPC3D_MSYS GOTO VarOk
+ECHO ERROR: Please define MPC3D_MINGW and MPC3D_MSYS environment variable(s)
 EXIT /B 1
 
 :VarOk
-SET PATH=%MPCBE_MSYS%\bin;%MPCBE_MINGW%\bin;%PATH%
+SET PATH=%MPC3D_MSYS%\bin;%MPC3D_MINGW%\bin;%PATH%
 
 SET "BUILDTYPE=build"
 

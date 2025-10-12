@@ -1,4 +1,4 @@
-﻿The following files have MPC-BE specific custom code (compared to ffmpeg):
+The following files have mpc-3d specific custom code (compared to ffmpeg):
 
 * compat/atomics/win32/stdatomic.h
 * compat/w32dlfcn.h
@@ -43,7 +43,7 @@
 * libavutil/hwcontext_dxva2.c
 
 ======
-The following files are available only in MPC-BE (compared with ffmpeg):
+The following files are available only in mpc-3d (compared with ffmpeg):
 
 * config.asm
 * config.c

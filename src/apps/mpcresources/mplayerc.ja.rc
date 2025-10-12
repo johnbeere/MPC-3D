@@ -218,11 +218,11 @@ CAPTION "バージョン情報"
 FONT 9, "MS UI Gothic", 400, 0, 0x1
 BEGIN
     ICON            IDR_MAINFRAME,IDC_MAINFRAME_ICON,5,5,21,20
-    LTEXT           "MPC-BE",IDC_STATIC1,30,5,195,8,SS_NOPREFIX
+    LTEXT           "mpc-3d",IDC_STATIC1,30,5,195,8,SS_NOPREFIX
     CONTROL         "Copyright © 2002-2025 (Authors.txt ファイルを参照)",IDC_AUTHORS_LINK,
                     "SysLink",WS_TABSTOP,30,17,195,8
     LTEXT           "バージョン :",IDC_VERSION,30,34,90,8
-    LTEXT           "MPC-BE コンパイラ :",IDC_STATIC,30,66,90,8
+    LTEXT           "mpc-3d コンパイラ :",IDC_STATIC,30,66,90,8
     LTEXT           "FFmpeg コンパイラ :",IDC_STATIC,30,83,90,8
     LTEXT           "Libavcodec / Libavutil :",IDC_STATIC,30,99,90,8
     EDITTEXT        IDC_VERSION_NUMBER,120,32,110,13,ES_AUTOHSCROLL | ES_READONLY
@@ -230,9 +230,9 @@ BEGIN
     EDITTEXT        IDC_MPC_COMPILER,120,64,110,13,ES_AUTOHSCROLL | ES_READONLY
     EDITTEXT        IDC_FFMPEG_COMPILER,120,81,110,13,ES_AUTOHSCROLL | ES_READONLY
     EDITTEXT        IDC_LIBAVCODEC_VERSION,120,97,110,13,ES_AUTOHSCROLL | ES_READONLY
-    CONTROL         "<a>https://sourceforge.net/projects/mpcbe/</a>",IDC_SOURCEFORGE_LINK,
+    CONTROL         "<a>https://sourceforge.net/projects/MPC3D/</a>",IDC_SOURCEFORGE_LINK,
                     "SysLink",WS_TABSTOP,30,114,200,8
-    CONTROL         "<a>https://github.com/Aleksoid1978/MPC-BE</a>",IDC_GITHUB_LINK,
+    CONTROL         "<a>https://github.com/Aleksoid1978/mpc-3d</a>",IDC_GITHUB_LINK,
                     "SysLink",WS_TABSTOP,30,126,200,8
     LTEXT           "このプログラムはフリーウェアであり、GNU 一般公衆利用許諾書 (GPL) に基づいて配布されます。",IDC_STATIC,30,138,200,18
     LTEXT           "多くの方が日本語訳に貢献しています。",IDC_STATIC,30,161,200,18
@@ -272,7 +272,7 @@ BEGIN
     GROUPBOX        "設定の保存場所",IDC_STATIC,5,135,115,55
     CONTROL         "Windows レジストリ",IDC_RADIO4,"Button",BS_AUTORADIOBUTTON | BS_TOP | WS_GROUP,10,148,106,10
     CONTROL         "ユーザー プロファイル",IDC_RADIO5,"Button",BS_AUTORADIOBUTTON | BS_TOP,10,161,106,10
-    CONTROL         "MPC-BE フォルダー",IDC_RADIO6,"Button",BS_AUTORADIOBUTTON | BS_TOP,10,175,106,10
+    CONTROL         "mpc-3d フォルダー",IDC_RADIO6,"Button",BS_AUTORADIOBUTTON | BS_TOP,10,175,106,10
     GROUPBOX        "履歴",IDC_STATIC,124,5,167,128,WS_GROUP
     CONTROL         "最近使ったファイルの履歴を保存する",IDC_CHECK1,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,129,17,156,9
@@ -670,7 +670,7 @@ EXSTYLE WS_EX_TOOLWINDOW
 CAPTION "警告"
 FONT 9, "MS UI Gothic", 400, 0, 0x1
 BEGIN
-    LTEXT           "MPC-BE はグラフ内のピンの一部をレンダリングできませんでした。必要なコーデックやフィルターがインストールされていない可能性があります。",IDC_STATIC1,5,5,286,18
+    LTEXT           "mpc-3d はグラフ内のピンの一部をレンダリングできませんでした。必要なコーデックやフィルターがインストールされていない可能性があります。",IDC_STATIC1,5,5,286,18
     LTEXT           "以下のピンが接続可能なフィルターを検出できませんでした:",IDC_STATIC2,5,27,286,8
     COMBOBOX        IDC_COMBO1,5,39,286,87,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     EDITTEXT        IDC_EDIT1,5,56,286,140,ES_MULTILINE | ES_AUTOHSCROLL | ES_READONLY | WS_VSCROLL | WS_HSCROLL
@@ -2324,7 +2324,7 @@ END
 
 STRINGTABLE
 BEGIN
-    IDR_MAINFRAME           "MPC-BE"
+    IDR_MAINFRAME           "mpc-3d"
 END
 
 STRINGTABLE
@@ -2518,7 +2518,7 @@ END
 
 STRINGTABLE
 BEGIN
-    AFX_IDS_APP_TITLE       "MPC-BE"
+    AFX_IDS_APP_TITLE       "mpc-3d"
 END
 
 STRINGTABLE
@@ -2621,7 +2621,7 @@ BEGIN
     IDS_CM_INTENT_RELATIVECM "相対カラーメトリック"
     IDS_CM_INTENT_SATURATION "彩度"
     IDS_CM_INTENT_ABSOLUTECM "絶対カラーメトリック"
-    IDS_WEBUI_DISABLED_PREVIEW_MSG  "プレビューは現在無効です。MPC-BE のオプションで有効にすることができます。"
+    IDS_WEBUI_DISABLED_PREVIEW_MSG  "プレビューは現在無効です。mpc-3d のオプションで有効にすることができます。"
 END
 
 STRINGTABLE
@@ -2667,7 +2667,7 @@ BEGIN
     IDC_CHECK_RELATIVETO    "未設定のスタイルには既定の状態の設定が適用されます"
     IDC_CHECK_ALLOW_DROPPING_SUBPIC  "このオプションを無効にすると、字幕が点滅しなくなりますが、ビデオ レンダラーによってビデオ フレームがスキップされることがあります。"
     IDC_CHECK_SPCANIMWITHBUFFER  "サブピクチャー バッファーを使用している時に字幕アニメーションを許可します。このオプションを無効にすると CPU 使用率が下がります。字幕が点滅する場合も無効にします。"
-    IDC_BUTTON_EXT_SET      "このボタンをクリックすると、MPC-BE の実際のファイルの関連付けが形式グループのチェック状態に反映されます。\n新しく拡張子が追加されると、通常チェックボックスは灰色表示になるため、このダイアログを閉じる前に、もう一度チェックしてください!"
+    IDC_BUTTON_EXT_SET      "このボタンをクリックすると、mpc-3d の実際のファイルの関連付けが形式グループのチェック状態に反映されます。\n新しく拡張子が追加されると、通常チェックボックスは灰色表示になるため、このダイアログを閉じる前に、もう一度チェックしてください!"
 END
 
 STRINGTABLE
@@ -2860,8 +2860,8 @@ BEGIN
     IDS_MENU_VIDEO_STREAM   "映像ストリーム(&T)"
     IDS_MENU_VIDEO_ANGLE    "映像アングル(&L)"
     IDS_RESET_SETTINGS      "設定をリセット"
-    IDS_RESET_SETTINGS_WARNING  "MPC-BE を初期設定に戻してもよろしいですか?\n現在の設定はすべて失われるので注意してください!"
-    IDS_RESET_SETTINGS_MUTEX  "初期設定に戻すには MPC-BE のすべてのインスタンスを閉じてください。"
+    IDS_RESET_SETTINGS_WARNING  "mpc-3d を初期設定に戻してもよろしいですか?\n現在の設定はすべて失われるので注意してください!"
+    IDS_RESET_SETTINGS_MUTEX  "初期設定に戻すには mpc-3d のすべてのインスタンスを閉じてください。"
     IDS_EXPORT_SETTINGS     "設定をエクスポート"
     IDS_EXPORT_SETTINGS_WARNING  "未保存の設定があります。\nエクスポートする前に設定を保存しますか?"
     IDS_EXPORT_SETTINGS_SUCCESS  "設定は正常にエクスポートされました。"
@@ -3068,9 +3068,9 @@ STRINGTABLE
 BEGIN
     IDS_ZOOM_AUTOFIT        "自動調整"
     IDS_ZOOM_AUTOFITLARGE   "自動調整 (超過のみ)"
-    IDS_ADD_TO_PLAYLIST     "MPC-BE プレイリストに追加"
-    IDS_OPEN_WITH_MPC       "MPC-BE で再生する"
-    IDS_CANNOT_CHANGE_FORMAT  "MPC-BE にファイルの関連付けを変更する十分な権限がありません。管理者権限を取得するには、[変更] を押してください。"
+    IDS_ADD_TO_PLAYLIST     "mpc-3d プレイリストに追加"
+    IDS_OPEN_WITH_MPC       "mpc-3d で再生する"
+    IDS_CANNOT_CHANGE_FORMAT  "mpc-3d にファイルの関連付けを変更する十分な権限がありません。管理者権限を取得するには、[変更] を押してください。"
     IDS_APP_DESCRIPTION     "Windows OS 用の非常にパワフルな設定可能なマルチメディア プレーヤーの 1 つです。原作者は Gabest というハンガリーの開発者で、このバージョンには、排他フルスクリーン モードや Windows Vista/7 へのサポート強化といった機能の追加があります。"
     IDS_MAINFRM_12          "チャンネル"
     IDS_MAINFRM_13          "チャンネル"
@@ -3171,7 +3171,7 @@ BEGIN
     IDS_GAIN_OSD            "ゲイン: %+.1f dB"
     IDS_BALANCE_OSD         "バランス: %s"
     IDS_FULLSCREENMONITOR_CURRENT "現在のモニター"
-    IDS_MPC_CRASH           "MPC-BE は予期せず終了しました。この問題の解決に役立てるために、バグ トラッカーにファイル '%s' を送付してください。\n\n今すぐ minidump ファイルが含まれているフォルダーを開いてバグ トラッカーを訪れますか?"
+    IDS_MPC_CRASH           "mpc-3d は予期せず終了しました。この問題の解決に役立てるために、バグ トラッカーにファイル '%s' を送付してください。\n\n今すぐ minidump ファイルが含まれているフォルダーを開いてバグ トラッカーを訪れますか?"
     IDS_MPC_MINIDUMP_FAIL   "'%s' へのダンプ ファイルの作成に失敗しました (エラー %d)"
     IDS_MAINFRM_DIR_TITLE   "ディレクトリを選択してください"
     IDS_MAINFRM_DIR_CHECK   "サブディレクトリを含める"
@@ -3229,7 +3229,7 @@ BEGIN
     IDS_AG_REMOVING         "除去中: "
     IDS_MAINFRM_134         "警告: CMainFrame::CloseMedia() を2度以上呼んでいます\n"
     IDS_MAINFRM_135         "重大なエラー: !!! 開いているスレッドを終了してください !!!"
-    IDS_MAINFRM_136         "MPC-BE 排他フルスクリーン"
+    IDS_MAINFRM_136         "mpc-3d 排他フルスクリーン"
     IDS_MAINFRM_137         "不明な形式"
     IDS_MAINFRM_138         "字幕の移動: %ld ミリ秒"
     IDS_VOLUME_GAIN_INC     "音量ゲイン 増加"
@@ -3258,7 +3258,7 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_CMD_USAGE           "使用方法: mpc-be.exe ""pathname"" [switches]"
+    IDS_CMD_USAGE           "使用方法: mpc-3d.exe ""pathname"" [switches]"
     IDS_CMD_PATHNAME        """pathname""\t読み込むメイン ファイルまたはディレクトリ (ワイルドカード使用可)"
     IDS_CMD_HELP            "/help /h /?\tコマンド ライン スイッチのヘルプを表示する"
     IDS_CMD_DUB             "/dub ""dubname""\t追加の音声ファイルを読み込む"
@@ -3724,7 +3724,7 @@ BEGIN
     IDS_AFTERPLAYBACK_CLOSE_FILE "再生終了後: 常にファイルを閉じる"
     IDS_UPDATE_ERROR_DATA   "更新サーバーが間違ったデータを提供します。\n\n後で試してください。"
     IDS_USING_NEWER_VERSION "既に最新版の %s を使用しています。"
-    IDS_NEW_UPDATE_AVAILABLE  "新しい %s を入手できます。\n\nダウンロードしに MPC-BE のウェブサイトを訪れますか?"
+    IDS_NEW_UPDATE_AVAILABLE  "新しい %s を入手できます。\n\nダウンロードしに mpc-3d のウェブサイトを訪れますか?"
     IDS_UPDATE_ERROR_CONNECT  "更新サーバーが見つかりません。\n\nインターネット接続を確認して再試行してください。"
     IDS_UPDATE_CLOSE        "閉じる(&C)"
     IDS_OSD_ZOOM            "ズーム: %.0lf%%"
@@ -3743,7 +3743,7 @@ BEGIN
     IDS_GOTO_ERROR_PARSING_FPS "入力されたフレーム レートの解析エラーが発生しました!"
     IDS_FRAME_STEP_ERROR_RENDERER  "コマ送りできません。別のビデオ レンダラーを試してください。"
     IDS_SCREENSHOT_ERROR_SHOCKWAVE  "「画像を保存」と「サムネイルを保存」機能は、Shockwave ファイルでは機能しません。"
-    IDS_SCREENSHOT_ERROR_OVERLAY  "「画像を保存」と「サムネイルを保存」機能は、オーバーレイ ミキサー ビデオ レンダラーでは動作しません。\nMPC-BE の出力オプションでビデオ レンダラーを変更し、ファイルを開き直してください。"
+    IDS_SCREENSHOT_ERROR_OVERLAY  "「画像を保存」と「サムネイルを保存」機能は、オーバーレイ ミキサー ビデオ レンダラーでは動作しません。\nmpc-3d の出力オプションでビデオ レンダラーを変更し、ファイルを開き直してください。"
     IDS_SUBDL_DLG_CONNECT_ERROR  "オンライン字幕データベースに接続できません。"
 END
 
@@ -3760,7 +3760,7 @@ BEGIN
     IDS_FILTERS_VIDEO       "ビデオ デコーダー"
     IDS_FILTERS_AUDIO       "音声デコーダー"
     IDS_GOTO_ERROR_INVALID_TIME  "ファイルの時間より長い時間が入力されました。"
-    IDS_SCREENSHOT_ERROR_MADVR  "「画像を保存」と「サムネイルを保存」機能は、madVR ビデオ レンダラーでは動作しません。\nMPC-BE の出力オプションでビデオ レンダラーを変更し、ファイルを開き直してください。"
+    IDS_SCREENSHOT_ERROR_MADVR  "「画像を保存」と「サムネイルを保存」機能は、madVR ビデオ レンダラーでは動作しません。\nmpc-3d の出力オプションでビデオ レンダラーを変更し、ファイルを開き直してください。"
     IDS_SUBDL_DLG_FILENAME_COL "ファイル"
     IDS_SUBDL_DLG_LANGUAGE_COL "言語"
     IDS_SUBDL_DLG_FORMAT_COL "形式"
@@ -3930,14 +3930,14 @@ BEGIN
     BEGIN
         BLOCK "041104b0"
         BEGIN
-            VALUE "Comments", "Japanese language resource for MPC-BE"
+            VALUE "Comments", "Japanese language resource for mpc-3d"
             VALUE "CompanyName", MPC_COMP_NAME_STR
-            VALUE "FileDescription", "Japanese language resource for MPC-BE"
+            VALUE "FileDescription", "Japanese language resource for mpc-3d"
             VALUE "FileVersion", MPC_VERSION_FULL_STR
-            VALUE "InternalName", "mpc-be"
+            VALUE "InternalName", "mpc-3d"
             VALUE "LegalCopyright", MPC_COPYRIGHT_STR
             VALUE "OriginalFilename", "mpcresources.ja.dll"
-            VALUE "ProductName", "MPC-BE"
+            VALUE "ProductName", "mpc-3d"
             VALUE "ProductVersion", MPC_VERSION_STR
         END
     END

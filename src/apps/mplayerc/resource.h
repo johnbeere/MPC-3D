@@ -10,6 +10,7 @@
 #define IDR_POPUP_AFTERPLAYBACK         142
 #define IDR_POPUP_NAVIGATE              143
 #define IDR_POPUP_SHADERS               144
+#define IDR_MENU_3D                     145
 #define IDB_W7_AUDIO                    197
 #define IDF_MAIN_ICON                   198
 #define IDB_MEDIAINFO_LANGUAGE          199
@@ -349,6 +350,8 @@
 #define ID_STEREO3D_ROW_INTERLEAVED_2X  1113
 #define ID_STEREO3D_HALFOVERUNDER       1114
 #define ID_STEREO3D_OVERUNDER           1115
+#define ID_STEREO3D_SIDEBYSIDE          1116
+#define ID_STEREO3D_SIDEBYSIDE_SWAPPED  1117
 #define ID_STEREO3D_SWAP_LEFTRIGHT      1120
 //
 #define ID_AUDIO_CENTER_INC             1150

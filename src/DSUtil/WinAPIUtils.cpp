@@ -1,14 +1,14 @@
 /*
  * (C) 2011-2021 see Authors.txt
  *
- * This file is part of MPC-BE.
+ * This file is part of mpc-3d.
  *
- * MPC-BE is free software; you can redistribute it and/or modify
+ * mpc-3d is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
- * MPC-BE is distributed in the hope that it will be useful,
+ * mpc-3d is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -129,7 +129,7 @@ bool ReadDisplay(CString szDevice, CString* MonitorName, UINT16* MonitorHorRes, 
 																UINT8* EDIDdata = (UINT8*)DisplayDevice.DeviceKey;
 																// memo: bytes 25 to 34 contain the default chromaticity coordinates
 
-																// pixel clock in 10 kHz units (0.01–655.35 MHz)
+																// pixel clock in 10 kHz units (0.01ï¿½655.35 MHz)
 																UINT16 u16PixelClock = *(UINT16*)(EDIDdata + 54);
 																if (u16PixelClock) {// if the descriptor for pixel clock is 0, the descriptor block is invalid
 																	// horizontal active pixels

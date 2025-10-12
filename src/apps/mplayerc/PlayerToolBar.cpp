@@ -2,14 +2,14 @@
  * (C) 2003-2006 Gabest
  * (C) 2006-2025 see Authors.txt
  *
- * This file is part of MPC-BE.
+ * This file is part of mpc-3d.
  *
- * MPC-BE is free software; you can redistribute it and/or modify
+ * mpc-3d is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
- * MPC-BE is distributed in the hope that it will be useful,
+ * mpc-3d is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -519,7 +519,9 @@ BEGIN_MESSAGE_MAP(CPlayerToolBar, CToolBar)
 	ON_COMMAND_EX(ID_VOLUME_DOWN, OnVolumeDown)
 
 	ON_WM_NCPAINT()
+	ON_WM_PAINT()
 	ON_WM_LBUTTONDOWN()
+	ON_WM_LBUTTONUP()
 	ON_WM_RBUTTONDOWN()
 	ON_NOTIFY_EX_RANGE(TTN_NEEDTEXTW, 0, 0xFFFF, OnToolTipNotify)
 	ON_WM_MOUSEMOVE()
@@ -733,17 +735,27 @@ void CPlayerToolBar::OnInitialUpdate()
 
 	const int offset_right = 6;
 	int offset = 60;
-	if (AfxGetAppSettings().bUseDarkTheme) {
+	const CAppSettings& s = AfxGetAppSettings();
+
+	// Check if we're in SBS 3D mode
+	const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+	                     (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode()));
+
+	// In SBS 3D mode, we need to position controls within half-width
+	const int effectiveWidth = bSBS3D ? (r.Width() / 2) : r.Width();
+
+	if (s.bUseDarkTheme) {
 		if (r.Height() > 30) {
 			offset = (60 + offset_right) * r.Height() / 30 - offset_right;
 			m_nWidthIncrease = offset - 60;
 		}
-		vr2.SetRect(r.right + br.right - offset, r.top, r.right + br.right + offset_right, r.bottom);
+		// Position volume control at the right edge of the effective width
+		vr2.SetRect(effectiveWidth - offset, r.top, effectiveWidth + offset_right, r.bottom);
 	} else {
-		vr2.SetRect(r.right + br.right - offset, r.bottom - 25, r.right + br.right + offset_right, r.bottom);
+		vr2.SetRect(effectiveWidth - offset, r.bottom - 25, effectiveWidth + offset_right, r.bottom);
 	}
 
-	if (m_nUseDarkTheme != (int)AfxGetAppSettings().bUseDarkTheme) {
+	if (m_nUseDarkTheme != (int)s.bUseDarkTheme) {
 		SwitchTheme();
 	}
 
@@ -753,7 +765,15 @@ void CPlayerToolBar::OnInitialUpdate()
 	CRect r10, r12;
 	GetItemRect(10, &r10);
 	GetItemRect(12, &r12);
-	SetButtonInfo(11, GetItemID(11), TBBS_SEPARATOR | TBBS_DISABLED, vr2.left - r10.right - r12.Width());
+
+	// Adjust separator to ensure mute button stays within bounds in SBS 3D
+	int separatorWidth = vr2.left - r10.right - r12.Width();
+	if (bSBS3D && separatorWidth < 0) {
+		// If mute button would go beyond bounds, reduce separator width
+		int minWidth = vr2.left - r10.right - r12.Width() - 5;
+		separatorWidth = (minWidth > 0) ? minWidth : 0;
+	}
+	SetButtonInfo(11, GetItemID(11), TBBS_SEPARATOR | TBBS_DISABLED, separatorWidth);
 }
 
 BOOL CPlayerToolBar::OnVolumeMute(UINT nID)
@@ -787,6 +807,79 @@ BOOL CPlayerToolBar::OnVolumeDown(UINT nID)
 	return FALSE;
 }
 
+void CPlayerToolBar::OnPaint()
+{
+	const CAppSettings& s = AfxGetAppSettings();
+	const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+	                     (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode()));
+
+	if (bSBS3D) {
+		// In SBS 3D mode, don't render the toolbar - just return
+		// This hides the menu buttons while keeping the seekbar visible
+		return;
+	}
+
+	// Normal rendering
+	Default();
+
+	// SBS 3D rendering: render at half-width and blit twice
+	CPaintDC paintDC(this);
+	CRect r;
+	GetClientRect(&r);
+	const LONG halfWidth = r.Width() / 2;
+
+	// Get volume control position for adjustment
+	CRect volumeRect;
+	m_volctrl.GetWindowRect(&volumeRect);
+	ScreenToClient(&volumeRect);
+
+	// Create a temporary DC for rendering the volume control once
+	CDC volumeDC;
+	volumeDC.CreateCompatibleDC(&paintDC);
+	CBitmap volumeBmp;
+	volumeBmp.CreateCompatibleBitmap(&paintDC, volumeRect.Width(), volumeRect.Height());
+	CBitmap* pOldVolumeBitmap = volumeDC.SelectObject(&volumeBmp);
+
+	// Render volume control to its own DC
+	m_volctrl.SendMessageW(WM_PRINT, (WPARAM)volumeDC.m_hDC, PRF_CLIENT | PRF_ERASEBKGND | PRF_NONCLIENT);
+
+	// Render for each eye
+	for (int pass = 0; pass < 2; pass++) {
+		// Create memory DC for rendering at half-width
+		CDC memDC;
+		memDC.CreateCompatibleDC(&paintDC);
+		CBitmap bmp;
+		bmp.CreateCompatibleBitmap(&paintDC, halfWidth, r.Height());
+		CBitmap* pOldBitmap = memDC.SelectObject(&bmp);
+
+		// Set up clipping region to ensure we only render within half-width
+		CRgn rgn;
+		rgn.CreateRectRgn(0, 0, halfWidth, r.Height());
+		memDC.SelectClipRgn(&rgn);
+
+		// Render the toolbar without children
+		CWnd::DefWindowProc(WM_PRINT, (WPARAM)memDC.m_hDC, PRF_CLIENT | PRF_ERASEBKGND);
+
+		// Now handle the volume control rendering
+		// Since volume control position is already adjusted in OnInitialUpdate,
+		// we just need to render it if it's within bounds
+		if (volumeRect.left < halfWidth) {
+			// Volume control is within the visible half-width area
+			memDC.BitBlt(volumeRect.left, volumeRect.top, volumeRect.Width(), volumeRect.Height(),
+			             &volumeDC, 0, 0, SRCCOPY);
+		}
+
+		// Blit to appropriate half
+		const int blitX = (pass == 0) ? 0 : halfWidth;
+		paintDC.BitBlt(blitX, 0, halfWidth, r.Height(), &memDC, 0, 0, SRCCOPY);
+
+		memDC.SelectObject(pOldBitmap);
+		memDC.SelectClipRgn(NULL);
+	}
+
+	volumeDC.SelectObject(pOldVolumeBitmap);
+}
+
 void CPlayerToolBar::OnNcPaint()
 {
 	CRect	wr, cr;
@@ -810,6 +903,39 @@ void CPlayerToolBar::OnNcPaint()
 
 void CPlayerToolBar::OnMouseMove(UINT nFlags, CPoint point)
 {
+	// Check if mouse is over volume control in SBS 3D mode
+	const CAppSettings& s = AfxGetAppSettings();
+	const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+	                     (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode()));
+
+	if (bSBS3D && ::IsWindow(m_volctrl.GetSafeHwnd())) {
+		CRect volumeRect;
+		m_volctrl.GetWindowRect(&volumeRect);
+		ScreenToClient(&volumeRect);
+
+		// Map right eye coordinates
+		CRect clientRect;
+		GetClientRect(&clientRect);
+		const LONG halfWidth = clientRect.Width() / 2;
+
+		CPoint adjustedPoint = point;
+		if (point.x >= halfWidth) {
+			adjustedPoint.x = point.x - halfWidth;
+		}
+
+		if (volumeRect.PtInRect(adjustedPoint)) {
+			// If dragging, forward mouse movement to volume control
+			if (nFlags & MK_LBUTTON) {
+				CPoint volumePoint = adjustedPoint;
+				ClientToScreen(&volumePoint);
+				m_volctrl.ScreenToClient(&volumePoint);
+				m_volctrl.SendMessage(WM_MOUSEMOVE, nFlags, MAKELPARAM(volumePoint.x, volumePoint.y));
+			}
+			::SetCursor(AfxGetApp()->LoadStandardCursor(IDC_HAND));
+			return;
+		}
+	}
+
 	int i = getHitButtonIdx(point);
 
 	if (i == -1 || (GetButtonStyle(i) & (TBBS_SEPARATOR | TBBS_DISABLED))) {
@@ -872,6 +998,41 @@ BOOL CPlayerToolBar::OnPause(UINT nID)
 
 void CPlayerToolBar::OnLButtonDown(UINT nFlags, CPoint point)
 {
+	// Check if click is on volume control in SBS 3D mode
+	const CAppSettings& s = AfxGetAppSettings();
+	const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+	                     (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode()));
+
+	if (bSBS3D && ::IsWindow(m_volctrl.GetSafeHwnd())) {
+		CRect volumeRect;
+		m_volctrl.GetWindowRect(&volumeRect);
+		ScreenToClient(&volumeRect);
+
+		// Map right eye coordinates
+		CRect clientRect;
+		GetClientRect(&clientRect);
+		const LONG halfWidth = clientRect.Width() / 2;
+
+		CPoint adjustedPoint = point;
+		if (point.x >= halfWidth) {
+			adjustedPoint.x = point.x - halfWidth;
+		}
+
+		if (volumeRect.PtInRect(adjustedPoint)) {
+			// For volume control, we need to map the click position correctly
+			// The volume control expects coordinates in its own space
+			CPoint volumePoint = adjustedPoint;
+
+			// Convert to volume control's client coordinates
+			ClientToScreen(&volumePoint);
+			m_volctrl.ScreenToClient(&volumePoint);
+
+			// Forward the click to volume control
+			m_volctrl.SendMessage(WM_LBUTTONDOWN, nFlags, MAKELPARAM(volumePoint.x, volumePoint.y));
+			return;
+		}
+	}
+
 	OAFilterState fs = m_pMainFrame->GetMediaState();
 	int i = getHitButtonIdx(point);
 
@@ -891,10 +1052,47 @@ void CPlayerToolBar::OnLButtonDown(UINT nFlags, CPoint point)
 	}
 }
 
+void CPlayerToolBar::OnLButtonUp(UINT nFlags, CPoint point)
+{
+	// Check if we need to forward to volume control in SBS 3D mode
+	const CAppSettings& s = AfxGetAppSettings();
+	const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+	                     (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode()));
+
+	if (bSBS3D && ::IsWindow(m_volctrl.GetSafeHwnd())) {
+		// Forward mouse release to volume control to properly end dragging
+		m_volctrl.SendMessage(WM_LBUTTONUP, nFlags, 0);
+	}
+
+	__super::OnLButtonUp(nFlags, point);
+}
+
 int CPlayerToolBar::getHitButtonIdx(CPoint point)
 {
 	int hit = -1;
 	CRect r;
+
+	// In SBS 3D mode, each half is stretched 2x, so we divide mouse coordinates by 2
+	const CAppSettings& s = AfxGetAppSettings();
+	const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+	                     (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode()));
+
+	CPoint originalPoint = point;
+
+	if (bSBS3D) {
+		// In SBS mode, buttons at 0-halfWidth are duplicated:
+		// Left eye (0-halfWidth): appears at screen 0-halfWidth
+		// Right eye (halfWidth-fullWidth): appears at screen halfWidth-fullWidth
+		CRect clientRect;
+		GetClientRect(&clientRect);
+		const LONG halfWidth = clientRect.Width() / 2;
+
+		if (originalPoint.x >= halfWidth) {
+			// Right eye: subtract halfWidth to get button coordinate
+			point.x = originalPoint.x - halfWidth;
+		}
+		// Left eye: coordinates already match, no change
+	}
 
 	for (int i = 0, j = GetToolBarCtrl().GetButtonCount(); i < j; i++) {
 		GetItemRect(i, r);
@@ -974,6 +1172,7 @@ BOOL CPlayerToolBar::OnToolTipNotify(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
 
 void CPlayerToolBar::OnRButtonDown(UINT nFlags, CPoint point)
 {
+
 	int Idx = getHitButtonIdx(point);
 
 	if (Idx == 1) {
@@ -999,13 +1198,30 @@ INT_PTR CPlayerToolBar::OnToolHitTest(CPoint point, TOOLINFO* pTI) const
 {
 	auto id = __super::OnToolHitTest(point, pTI);
 	if (id == -1 && pTI) {
-		if (m_bGPUIconShow && m_GPUIconRect.PtInRect(point)) {
-			id = ID_GPU;
+		// In SBS 3D mode, GPU icon position needs special handling
+		const CAppSettings& s = AfxGetAppSettings();
+		const bool bSBS3D = ((s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED) &&
+		                     (m_pMainFrame->m_bFullScreen || m_pMainFrame->IsD3DFullScreenMode()));
 
-			pTI->hwnd     = m_hWnd;
-			pTI->uId      = id;
-			pTI->rect     = m_GPUIconRect;
-			pTI->lpszText = LPSTR_TEXTCALLBACKW;
+		if (m_bGPUIconShow) {
+			// Map right eye coordinates
+			CRect clientRect;
+			GetClientRect(&clientRect);
+			const LONG halfWidth = clientRect.Width() / 2;
+
+			CPoint adjustedPoint = point;
+			if (point.x >= halfWidth) {
+				adjustedPoint.x = point.x - halfWidth;
+			}
+
+			if (m_GPUIconRect.PtInRect(adjustedPoint)) {
+				id = ID_GPU;
+
+				pTI->hwnd     = m_hWnd;
+				pTI->uId      = id;
+				pTI->rect     = m_GPUIconRect;
+				pTI->lpszText = LPSTR_TEXTCALLBACKW;
+			}
 		}
 	}
 

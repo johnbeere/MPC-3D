@@ -13,7 +13,7 @@ IF /I %ERRORLEVEL%==0 GOTO :GIT_OK
 
 SET gitexe="c:\Program Files\Git\cmd\git.exe"
 IF NOT EXIST %gitexe% SET gitexe="c:\Program Files\Git\bin\git.exe"
-IF NOT EXIST %gitexe% GOTO :ÑHANGE_ÑHECK
+IF NOT EXIST %gitexe% GOTO :ï¿½HANGE_ï¿½HECK
 
 :GIT_OK
 
@@ -21,7 +21,7 @@ FOR /F "delims=" %%A IN ('%gitexe% describe --long') DO (
   SET GIT_DESCRIBE_STR=%%A
 )
 
-IF NOT DEFINED GIT_DESCRIBE_STR GOTO :ÑHANGE_ÑHECK
+IF NOT DEFINED GIT_DESCRIBE_STR GOTO :ï¿½HANGE_ï¿½HECK
 
 FOR /F "tokens=2 delims=-" %%A IN ("%GIT_DESCRIBE_STR%") DO (
   SET GIT_REV_COUNT=%%A
@@ -39,10 +39,10 @@ FOR /F "delims=" %%A IN ('%gitexe% log -1 --date^=format:%%Y-%%m-%%d --pretty^=f
   SET GIT_REV_DATE=%%A
 )
 
-:ÑHANGE_ÑHECK
+:ï¿½HANGE_ï¿½HECK
 
-SET SrcManifest="src\apps\mplayerc\res\mpc-be.exe.manifest.conf"
-SET DstManifest="src\apps\mplayerc\res\mpc-be.exe.manifest"
+SET SrcManifest="src\apps\mplayerc\res\mpc-3d.exe.manifest.conf"
+SET DstManifest="src\apps\mplayerc\res\mpc-3d.exe.manifest"
 
 IF NOT EXIST "revision.h" GOTO :UPDATE_REV
 IF NOT EXIST %DstManifest% GOTO :UPDATE_REV
@@ -67,7 +67,7 @@ ECHO #define REV_HASH "%GIT_REV_HASH%" >> revision.h
 ECHO #define REV_NUM %GIT_REV_COUNT% >> revision.h
 
 IF EXIST %DstManifest% DEL /Q %DstManifest%
-powershell -Command "(gc %SrcManifest%) -replace '_REV_NUM_', '%GIT_REV_COUNT%' | Out-File -encoding UTF8 %DstManifest%"
+pwsh -Command "(gc %SrcManifest%) -replace '_REV_NUM_', '%GIT_REV_COUNT%' | Out-File -encoding UTF8 %DstManifest%"
 
 ECHO The revision number is %GIT_REV_COUNT%.
 

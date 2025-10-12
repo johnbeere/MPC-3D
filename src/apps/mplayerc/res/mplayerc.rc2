@@ -33,7 +33,7 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 // RT_MANIFEST
 //
 
-1                       RT_MANIFEST             "res\\mpc-be.exe.manifest"
+1                       RT_MANIFEST             "res\\mpc-3d.exe.manifest"
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -176,7 +176,7 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "Comments", "Based on the original MPC v6.4.9.0 © Gabest & MPC-HC"
+            VALUE "Comments", "Based on the original MPC v6.4.9.0 ï¿½ Gabest & MPC-HC"
             VALUE "CompanyName", MPC_COMP_NAME_STR
             VALUE "FileVersion", MPC_VERSION_FULL_STR
             VALUE "LegalCopyright", MPC_COPYRIGHT_STR
