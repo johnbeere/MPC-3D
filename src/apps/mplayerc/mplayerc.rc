@@ -1661,7 +1661,7 @@ BEGIN
     END
     POPUP "&3D"
     BEGIN
-        MENUITEM "&Auto",                       ID_STEREO3D_AUTO
+        MENUITEM "&2D Conversion",              ID_STEREO3D_MONO
         MENUITEM "&Side-by-Side",               ID_STEREO3D_SIDEBYSIDE
         MENUITEM "Side-by-Side S&wapped",       ID_STEREO3D_SIDEBYSIDE_SWAPPED
     END

@@ -2343,17 +2343,20 @@ void CMainFrame::OnActivateApp(BOOL bActive, DWORD dwThreadID)
 	}
 
 	if (m_bFullScreen) {
+		const CAppSettings& s = AfxGetAppSettings();
+		const bool bSBS3D = (s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+
 		if (bActive) {
 			if (!m_bInOptions) {
-				SetWindowPos(&wndTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+				// In SBS 3D mode, don't be topmost to match Chrome behavior for Reality Hub
+				if (!bSBS3D) {
+					SetWindowPos(&wndTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+				}
 			}
 		} else {
-			const CAppSettings& s = AfxGetAppSettings();
-
-			// In SBS 3D mode, always keep window topmost to maintain 3D display
-			const bool bSBS3D = (s.iStereo3DMode == STEREO3D_SIDEBYSIDE || s.iStereo3DMode == STEREO3D_SIDEBYSIDE_SWAPPED);
+			// In SBS 3D mode, remove topmost immediately when losing focus (like Chrome)
 			if (bSBS3D) {
-				// Keep topmost status to help Reality Hub maintain 3D mode
+				SetWindowPos(&wndNoTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 				return;
 			}
 
@@ -10999,6 +11002,7 @@ void CMainFrame::ToggleFullscreen(bool fToNearest, bool fSwitchScreenResWhenHasT
 		}
 
 		dwRemove = WS_CAPTION | WS_THICKFRAME;
+		dwAdd = WS_CLIPCHILDREN;  // Match Chrome's window style for Reality Hub compatibility
 		GetMonitorInfoW(hm, &mi);
 		if (fToNearest) {
 			r = mi.rcMonitor;

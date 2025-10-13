@@ -627,8 +627,7 @@ HRESULT CMSDKDecoder::DeliverOutput(MVCBuffer * pBaseView, MVCBuffer * pExtraVie
       }
     }
 
-    if (m_iOutputMode == MVC_OUTPUT_HalfTopBottom
-        || (m_iOutputMode == MVC_OUTPUT_Auto && !bMediaSample3DSupport)) {
+    if (m_iOutputMode == MVC_OUTPUT_HalfTopBottom) {
       if (!m_pFrame->data[0] && av_frame_get_buffer(m_pFrame, 64) < 0) {
         hr = E_POINTER;
         goto error;
@@ -683,7 +682,8 @@ HRESULT CMSDKDecoder::DeliverOutput(MVCBuffer * pBaseView, MVCBuffer * pExtraVie
       PIXCONV_MEMCPY_ALIGNED(dst, srcBase, planesize);
       PIXCONV_MEMCPY_ALIGNED(dst + planesize, srcExtra, planesize);
     }
-    else if (m_iOutputMode == MVC_OUTPUT_SideBySide) {
+    else if (m_iOutputMode == MVC_OUTPUT_SideBySide
+             || (m_iOutputMode == MVC_OUTPUT_Auto && !bMediaSample3DSupport)) {
       if (!m_pFrame->data[0] && av_frame_get_buffer(m_pFrame, 64) < 0) {
         hr = E_POINTER;
         goto error;
