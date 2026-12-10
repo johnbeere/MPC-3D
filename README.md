@@ -42,9 +42,19 @@ Download the latest release from the [Releases](https://github.com/johnbeere/MPC
 
 1. Open your 3D video file (typically 3D Blu-rays, ISOs, MKV)
 2. Select `3D` from the top level menu
-3. Select `Side by Side` or `Side by Side (Swapped)`
-4. The video should autoload and play
-5. Enjoy your 3D content!
+
+# Can we clarify where this top level 3d Menü is? 
+
+<img width="3839" height="2159" alt="image" src="https://github.com/user-attachments/assets/efc7ef1e-5e66-4608-9dd6-4506017d361c" />
+
+<img width="463" height="55" alt="image" src="https://github.com/user-attachments/assets/446a4cc6-e5b6-4351-90ad-7f33c0e0dbad" />
+I have a 3D BD and want to output it side by side, as my beamer accepts Side by Side (or Top Bottom) as input. How does it work?
+
+
+   
+4. Select `Side by Side` or `Side by Side (Swapped)`
+5. The video should autoload and play
+6. Enjoy your 3D content!
 
 ## Building from Source
 
